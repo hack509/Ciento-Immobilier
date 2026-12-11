@@ -141,7 +141,7 @@ export function AvatarUploader() {
           <p className="font-semibold text-primary-900">Photo de profil</p>
           <p className="text-sm text-gray-500">JPG, PNG ou WebP. L’image est recadrée, compressée et ses métadonnées (position GPS…) sont supprimées.</p>
         </div>
-        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" id="avatar-input"
+        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" id="avatar-input" aria-label="Choisir une photo de profil" tabIndex={-1}
           onChange={(e) => pick(e.target.files?.[0])} />
         {preview ? (
           <div className="flex flex-wrap gap-2">

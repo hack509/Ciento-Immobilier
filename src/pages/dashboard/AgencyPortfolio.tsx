@@ -29,8 +29,8 @@ export function AgencyPortfolio() {
 
   if (loadingAgency) return <LoadingSpinner className="py-24" />;
   if (!membership) {
-    return <EmptyState icon={<Building2 className="h-7 w-7" />} title="Aucune agence" description="Créez votre agence pour gérer un portefeuille."
-      action={<Link to="/dashboard/agence"><Button>Créer mon agence</Button></Link>} />;
+    return <><PageHeader title="Portefeuille" /><EmptyState icon={<Building2 className="h-7 w-7" />} title="Aucune agence" description="Créez votre agence pour gérer un portefeuille."
+      action={<Link to="/dashboard/agence"><Button as="span">Créer mon agence</Button></Link>} /></>;
   }
 
   const canAdd = membership.canPublish && canPublishMore(quota?.used ?? 0, quota?.limit);
@@ -42,9 +42,9 @@ export function AgencyPortfolio() {
         subtitle={`${quota?.used ?? 0} annonce(s) active(s) ou en attente · limite ${quota?.limit ?? 'illimitée'}`}
         actions={membership.canPublish ? (
           canAdd ? (
-            <Link to={`/dashboard/annonces/nouvelle?agence=${membership.agency.id}`}><Button icon={<Plus className="h-4 w-4" />}>Nouvelle annonce agence</Button></Link>
+            <Link to={`/dashboard/annonces/nouvelle?agence=${membership.agency.id}`}><Button as="span" icon={<Plus className="h-4 w-4" />}>Nouvelle annonce agence</Button></Link>
           ) : (
-            <Link to="/dashboard/abonnement?espace=agence"><Button variant="secondary">Limite atteinte — changer de formule</Button></Link>
+            <Link to="/dashboard/abonnement?espace=agence"><Button as="span" variant="secondary">Limite atteinte — changer de formule</Button></Link>
           )
         ) : null}
       />
@@ -75,7 +75,7 @@ export function AgencyPortfolio() {
                     </div>
                   </div>
                   {membership.canPublish && (
-                    <Link to={`/dashboard/annonces/${p.id}/modifier`}><Button size="sm" variant="outline" icon={<Pencil className="h-4 w-4" />}>Modifier</Button></Link>
+                    <Link to={`/dashboard/annonces/${p.id}/modifier`}><Button as="span" size="sm" variant="outline" icon={<Pencil className="h-4 w-4" />}>Modifier</Button></Link>
                   )}
                 </li>
               );

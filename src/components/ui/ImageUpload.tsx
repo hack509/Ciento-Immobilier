@@ -84,7 +84,7 @@ export function ImageUpload({
           />
           <div className="flex flex-col items-center gap-2">
             <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-              <Upload className={cn('w-6 h-6', isDragging ? 'text-secondary-500' : 'text-gray-400')} />
+              <Upload className={cn('w-6 h-6', isDragging ? 'text-secondary-500' : 'text-gray-500')} />
             </div>
             <div>
               <p className="text-sm font-medium text-gray-700">
@@ -94,7 +94,7 @@ export function ImageUpload({
                 ou cliquez pour sélectionner ({images.length}/{maxImages})
               </p>
             </div>
-            <p className="text-xs text-gray-400">JPEG, PNG, WebP, GIF — Max 5 Mo</p>
+            <p className="text-xs text-gray-500">JPEG, PNG, WebP, GIF — Max 5 Mo</p>
           </div>
         </div>
       )}

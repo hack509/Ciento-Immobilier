@@ -39,7 +39,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
 
       {getVisiblePages().map((page, i) => (
         page === '...' ? (
-          <span key={`ellipsis-${i}`} className="px-2 text-gray-400">...</span>
+          <span key={`ellipsis-${i}`} className="px-2 text-gray-500">...</span>
         ) : (
           <button
             key={page}

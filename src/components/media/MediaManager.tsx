@@ -153,9 +153,9 @@ export function MediaManager({ propertyId }: { propertyId: string }) {
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-blue/10 text-brand-blue"><Upload className="h-6 w-6" /></span>
         <p className="text-sm font-semibold text-primary-900">Glissez-déposez vos photos et vidéos, ou cliquez pour sélectionner</p>
         <p className="text-xs text-gray-500">Photos JPG, PNG, WebP (optimisées automatiquement) · Vidéos MP4, WebM · plusieurs fichiers à la fois</p>
-        <input ref={inputRef} type="file" multiple accept={ACCEPT} className="sr-only"
-          onChange={(e) => { handleFiles(Array.from(e.target.files || [])); e.target.value = ''; }} />
       </div>
+      <input ref={inputRef} type="file" multiple accept={ACCEPT} className="sr-only" tabIndex={-1} aria-label="Ajouter des photos et des vidéos"
+          onChange={(e) => { handleFiles(Array.from(e.target.files || [])); e.target.value = ''; }} />
 
       {/* Upload queue */}
       {queue.length > 0 && (
@@ -166,9 +166,9 @@ export function MediaManager({ propertyId }: { propertyId: string }) {
                 {item.status === 'uploading' || item.status === 'waiting' ? <Loader2 className="h-4 w-4 animate-spin text-brand-blue" />
                   : item.status === 'error' ? <AlertTriangle className="h-4 w-4 text-danger-600" /> : <Star className="h-4 w-4 text-success-600" />}
                 <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                <span className="text-xs text-gray-400">{formatBytes(item.size)}</span>
+                <span className="text-xs text-gray-500">{formatBytes(item.size)}</span>
                 {item.status !== 'uploading' && item.status !== 'waiting' && (
-                  <button type="button" className="text-xs text-gray-400 hover:text-gray-600" onClick={() => setQueue((q) => q.filter((i) => i.id !== item.id))}>Masquer</button>
+                  <button type="button" className="text-xs text-gray-500 hover:text-gray-600" onClick={() => setQueue((q) => q.filter((i) => i.id !== item.id))}>Masquer</button>
                 )}
               </div>
               {item.status === 'error' ? (
@@ -187,10 +187,10 @@ export function MediaManager({ propertyId }: { propertyId: string }) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <label className="relative flex-1">
           <span className="sr-only">Lien d’une image ou d’une vidéo</span>
-          <Link2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Link2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } }}
             placeholder="https://… (image, YouTube, Vimeo ou fichier .mp4)" inputMode="url"
-            className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-3 text-sm focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20" />
+            className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-3 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/15" />
         </label>
         <Button type="button" variant="outline" onClick={addLink} isLoading={linkBusy} disabled={!link.trim()}>Ajouter le lien</Button>
       </div>
@@ -278,7 +278,7 @@ export function MediaManager({ propertyId }: { propertyId: string }) {
 function MediaThumb({ image }: { image: MediaImage }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
-    return <div className="flex h-full flex-col items-center justify-center gap-1 text-gray-400"><ImageOff className="h-6 w-6" /><span className="text-[11px]">Image indisponible</span></div>;
+    return <div className="flex h-full flex-col items-center justify-center gap-1 text-gray-500"><ImageOff className="h-6 w-6" /><span className="text-[11px]">Image indisponible</span></div>;
   }
   return <img src={image.thumbnail_url || image.url} alt={image.alt_text || ''} loading="lazy" decoding="async" referrerPolicy="no-referrer"
     onError={() => setFailed(true)} className="h-full w-full object-cover" draggable={false} />;
@@ -295,7 +295,7 @@ function VideoRow({ video, onDelete }: { video: MediaVideo; onDelete: () => void
         <p className="flex items-center gap-1.5 truncate text-sm font-medium text-primary-900"><PlayCircle className="h-4 w-4 shrink-0 text-brand-blue" />{video.title || label}</p>
         <p className="text-xs text-gray-500">{label}{video.moderation_status === 'removed' ? ' · retirée par la modération' : ''}</p>
       </div>
-      <button type="button" onClick={onDelete} aria-label="Supprimer la vidéo" className="rounded-lg p-2 text-gray-400 hover:bg-danger-50 hover:text-danger-600">
+      <button type="button" onClick={onDelete} aria-label="Supprimer la vidéo" className="rounded-lg p-2 text-gray-500 hover:bg-danger-50 hover:text-danger-600">
         <Trash2 className="h-4 w-4" />
       </button>
     </li>

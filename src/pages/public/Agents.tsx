@@ -1,4 +1,6 @@
 import { Star, Building2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/Button';
 import { PageHero } from '@/components/ui/PageHero';
 import { Head } from '@/components/seo/Head';
 import { Card } from '@/components/ui/Card';
@@ -14,13 +16,10 @@ export function Agents() {
     <div className="bg-gray-50 min-h-screen">
       <Head title="Agents immobiliers" description="Les agents immobiliers certifiés de Ciento-Immobilier aux Gonaïves." url="/agents" />
       <PageHero
-        eyebrow="Professionnels"
-        icon={Building2}
         title="Agents"
         highlight="immobiliers"
-        subtitle="Nos agents certifiés sont à votre service"
+        subtitle="Trouvez l’agent ou l’agence qui vous accompagnera dans votre projet."
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Agents' }]}
-        size="sm"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -29,7 +28,7 @@ export function Agents() {
         ) : agents && agents.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {agents.map((agent) => (
-              <Card key={agent.id} hover className="text-center p-6">
+              <Card key={agent.id} className="text-center p-6">
                 {agent.profile?.avatar_url ? (
                   <img
                     src={agent.profile.avatar_url}
@@ -43,9 +42,9 @@ export function Agents() {
                     {agent.profile?.first_name?.[0]}{agent.profile?.last_name?.[0]}
                   </div>
                 )}
-                <h3 className="font-semibold text-gray-900">
+                <h2 className="font-semibold text-gray-900">
                   {agent.profile?.first_name} {agent.profile?.last_name}
-                </h3>
+                </h2>
                 <p className="text-sm text-gray-500 mb-2">
                   {agent.agency?.name || 'Agent indépendant'}
                 </p>
@@ -64,6 +63,12 @@ export function Agents() {
                     </span>
                   )}
                 </div>
+                <Link
+                  to={agent.agency?.slug ? `/agences/${agent.agency.slug}` : `/contact?sujet=${encodeURIComponent(`Contacter ${agent.profile?.first_name ?? ''} ${agent.profile?.last_name ?? ''}`.trim())}`}
+                  className="mt-4 block"
+                >
+                  <Button as="span" variant="outline" className="w-full">{agent.agency?.slug ? 'Contacter son agence' : 'Contacter cet agent'}</Button>
+                </Link>
               </Card>
             ))}
           </div>

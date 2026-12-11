@@ -74,7 +74,7 @@ export function Promotions() {
         ) : listings.length === 0 ? (
           <EmptyState icon={<Sparkles className="h-7 w-7" />} title="Aucune annonce en ligne"
             description="Seules les annonces validées peuvent être mises en avant."
-            action={<Link to="/dashboard/annonces"><Button variant="outline">Mes annonces</Button></Link>} />
+            action={<Link to="/dashboard/annonces"><Button as="span" variant="outline">Mes annonces</Button></Link>} />
         ) : (
           <ul className="divide-y divide-gray-100">
             {listings.map((p) => (
@@ -109,7 +109,7 @@ export function Promotions() {
 
       <Panel title="Historique des promotions" className="mt-6">
         <DataTable headers={['Annonce', 'Type', 'Durée', 'Début', 'Fin', 'Statut']}
-          empty={(history || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune promotion pour le moment.</p> : null}>
+          empty={(history || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune promotion pour le moment.</p> : null}>
           {(history || []).map((h) => (
             <tr key={h.id}>
               <td className="max-w-[14rem] truncate px-5 py-3">{h.property?.title}</td>

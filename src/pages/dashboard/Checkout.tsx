@@ -53,7 +53,7 @@ export function Checkout() {
     return (
       <Panel><div className="p-10 text-center">
         <p className="font-semibold text-primary-900">Transaction introuvable.</p>
-        <Link to="/dashboard/paiements" className="mt-4 inline-block"><Button variant="outline">Mes paiements</Button></Link>
+        <Link to="/dashboard/paiements" className="mt-4 inline-block"><Button as="span" variant="outline">Mes paiements</Button></Link>
       </div></Panel>
     );
   }

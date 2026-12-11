@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { AuthLayout } from '@/components/auth/AuthLayout';
+import { authErrorMessage } from '@/lib/auth-errors';
 import { Input } from '@/components/ui/Input';
 import { supabase } from '@/services/supabase';
 import { NoIndex } from '@/components/seo/Head';
@@ -48,7 +50,7 @@ export function ResetPassword() {
       setIsSuccess(true);
       setTimeout(() => navigate('/auth/connexion', { replace: true }), 3000);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Erreur lors de la réinitialisation';
+      const message = authErrorMessage(err, 'Réinitialisation impossible. Réessayez.');
       setError(message);
     } finally {
       setIsLoading(false);
@@ -68,56 +70,25 @@ export function ResetPassword() {
 
   if (!isValidSession) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="w-full max-w-md text-center">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <div className="w-16 h-16 bg-danger-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Lock className="w-8 h-8 text-danger-500" />
-            </div>
-            <h1 className="text-xl font-bold text-gray-900 mb-2">Lien expiré</h1>
-            <p className="text-gray-500 mb-6">
-              Ce lien de réinitialisation n&apos;est plus valide. Veuillez demander un nouveau lien.
-            </p>
-            <Link to="/auth/mot-de-passe-oublie">
-              <Button className="w-full">Demander un nouveau lien</Button>
-            </Link>
-          </div>
-        </div>
-      </div>
+      <AuthLayout title="Lien expiré" subtitle="Ce lien de réinitialisation n’est plus valide. Demandez-en un nouveau.">
+        <NoIndex />
+        <Link to="/auth/mot-de-passe-oublie"><Button as="span" size="lg" className="w-full">Demander un nouveau lien</Button></Link>
+      </AuthLayout>
     );
   }
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="w-full max-w-md text-center">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <div className="w-16 h-16 bg-success-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-success-500" />
-            </div>
-            <h1 className="text-xl font-bold text-gray-900 mb-2">Mot de passe réinitialisé</h1>
-            <p className="text-gray-500 mb-6">
-              Votre mot de passe a été mis à jour avec succès. Vous allez être redirigé vers la page de connexion.
-            </p>
-          </div>
-        </div>
-      </div>
+      <AuthLayout title="Mot de passe modifié" subtitle="Vous allez être redirigé vers la page de connexion.">
+        <NoIndex />
+        <Link to="/auth/connexion"><Button as="span" size="lg" className="w-full">Se connecter</Button></Link>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <AuthLayout title="Nouveau mot de passe" subtitle="Choisissez un mot de passe d’au moins 8 caractères.">
       <NoIndex />
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <img src="/logo-320.webp" alt="Ciento-Immobilier" className="h-12 w-auto rounded-xl object-contain" />
-          </Link>
-          <h1 className="text-2xl font-bold text-primary-800">Nouveau mot de passe</h1>
-          <p className="text-gray-500 mt-1">Choisissez un nouveau mot de passe sécurisé</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
           {error && (
             <div className="mb-4 p-3 bg-danger-50 text-danger-600 text-sm rounded-lg" role="alert">
               {error}
@@ -135,11 +106,13 @@ export function ResetPassword() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={8}
+                autoComplete="new-password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center text-gray-500 hover:text-gray-700"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -152,19 +125,12 @@ export function ResetPassword() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
+              autoComplete="new-password"
             />
             <Button type="submit" className="w-full" size="lg" isLoading={isLoading}>
               Réinitialiser le mot de passe
             </Button>
           </form>
-        </div>
-
-        <p className="text-center mt-6 text-sm text-gray-500">
-          <Link to="/auth/connexion" className="text-secondary-700 font-medium hover:text-secondary-700">
-            Retour à la connexion
-          </Link>
-        </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

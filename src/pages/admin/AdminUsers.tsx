@@ -16,7 +16,7 @@ const shortDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'sho
 
 const selectClass =
   'select-chevron w-full appearance-none rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-900 ' +
-  'focus:border-secondary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-secondary-500/25 disabled:cursor-not-allowed disabled:opacity-60';
+  'focus:border-primary-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-600/15 disabled:cursor-not-allowed disabled:opacity-60';
 
 function UserRow({ user, currentUser }: { user: Profile; currentUser: Profile | null }) {
   const updateUser = useUpdateUser();
@@ -106,14 +106,14 @@ export function AdminUsers() {
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input
             type="search"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Nom ou email…"
             aria-label="Rechercher un utilisateur"
-            className="w-full rounded-xl border border-primary-200 bg-white py-2.5 pl-10 pr-4 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none focus:ring-4 focus:ring-secondary-500/25"
+            className="w-full rounded-xl border border-primary-200 bg-white py-2.5 pl-10 pr-4 text-sm text-primary-900 focus:border-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-600/15"
           />
         </div>
         <select
@@ -133,7 +133,7 @@ export function AdminUsers() {
             {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-gray-100" />)}
           </div>
         ) : data && data.data.length > 0 ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Utilisateurs">
             <table className="w-full min-w-[840px] text-left">
               <thead className="bg-primary-50/60 text-xs font-semibold uppercase tracking-wider text-primary-600">
                 <tr>

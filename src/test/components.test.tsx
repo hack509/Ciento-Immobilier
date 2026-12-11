@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: false, profile: null }) }));
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PageHero } from '@/components/ui/PageHero';
 import { PropertyCard } from '@/components/ui/PropertyCard';
 import { PlanCard } from '@/components/billing/BillingUI';
 import type { Property } from '@/types';
 import type { SubscriptionPlan } from '@/types/marketplace';
 
-const render = (node: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
+const render = (node: React.ReactNode) => renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><MemoryRouter>{node}</MemoryRouter></QueryClientProvider>);
 const future = new Date(Date.now() + 5 * 86_400_000).toISOString();
 const past = new Date(Date.now() - 86_400_000).toISOString();
 
@@ -57,7 +58,7 @@ describe('PlanCard', () => {
     const html = render(<PlanCard plan={plan} cycle="yearly" action={<button>ok</button>} />);
     expect(html).toContain('25');
     expect(html).toContain('/ an');
-    expect(html).toContain('annonces actives illimité(e)s');
+    expect(html).toContain('Annonces actives illimitées');
     expect(html).toContain('14 jours d’essai gratuit');
     expect(html).toContain('Recommandé');
   });

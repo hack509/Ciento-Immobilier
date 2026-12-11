@@ -26,7 +26,7 @@ function AdminShortcut() {
         </div>
       </div>
       <Link to={stats?.pendingListings ? '/admin/annonces' : '/admin'}>
-        <Button>
+        <Button as="span">
           {stats?.pendingListings ? 'Modérer maintenant' : 'Ouvrir'}
           <ArrowRight className="h-4 w-4" />
         </Button>
@@ -49,7 +49,7 @@ export function DashboardOverview() {
         subtitle="Voici un aperçu de votre activité."
         actions={
           <Link to="/dashboard/annonces/nouvelle">
-            <Button icon={<Plus className="h-4 w-4" />}>Publier une annonce</Button>
+            <Button as="span" icon={<Plus className="h-4 w-4" />}>Publier une annonce</Button>
           </Link>
         }
       />
@@ -111,7 +111,7 @@ export function DashboardOverview() {
               <p className="font-semibold text-primary-900">Vous n’avez pas encore d’annonce</p>
               <p className="mt-1 text-sm text-gray-500">Publiez votre premier bien : il sera vérifié par notre équipe avant sa mise en ligne.</p>
               <Link to="/dashboard/annonces/nouvelle" className="mt-4 inline-block">
-                <Button icon={<Plus className="h-4 w-4" />}>Publier une annonce</Button>
+                <Button as="span" icon={<Plus className="h-4 w-4" />}>Publier une annonce</Button>
               </Link>
             </div>
           )}

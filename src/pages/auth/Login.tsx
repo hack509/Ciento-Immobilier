@@ -4,6 +4,8 @@ import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Head } from '@/components/seo/Head';
+import { AuthLayout } from '@/components/auth/AuthLayout';
+import { authErrorMessage } from '@/lib/auth-errors';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService } from '@/services/auth.service';
 
@@ -29,7 +31,7 @@ export function Login() {
       await signIn({ email, password });
       navigate(redirectTo, { replace: true });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Erreur de connexion';
+      const message = authErrorMessage(err, 'Erreur de connexion');
       setError(message);
     } finally {
       setIsLoading(false);
@@ -42,7 +44,7 @@ export function Login() {
     try {
       await authService.signInWithGoogle();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Erreur de connexion avec Google';
+      const message = authErrorMessage(err, 'Erreur de connexion avec Google');
       setError(message);
       setIsGoogleLoading(false);
     }
@@ -51,17 +53,8 @@ export function Login() {
   return (
     <>
       <Head title="Connexion" description="Accédez à votre espace personnel CIENTO-IMMOBILIER." noindex />
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2.5 mb-6">
-            <img src="/logo-320.webp" alt="Ciento-Immobilier" className="h-12 w-auto rounded-xl object-contain" />
-          </Link>
-          <h1 className="text-2xl font-bold text-primary-800">Connexion</h1>
-          <p className="text-gray-500 mt-1">Accédez à votre espace personnel</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+      <AuthLayout title="Connexion" subtitle="Accédez à votre espace personnel">
+        <div>
           {error && (
             <div className="mb-4 p-3 bg-danger-50 text-danger-600 text-sm rounded-lg" role="alert">
               {error}
@@ -73,6 +66,7 @@ export function Login() {
               label="Email"
               type="email"
               placeholder="votre@email.com"
+              autoComplete="email"
               icon={<Mail className="w-4 h-4" />}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -83,37 +77,33 @@ export function Login() {
                 Mot de passe
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-10 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors duration-200 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20"
+                  className="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-10 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 transition-colors duration-200 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/15"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
-                  tabIndex={-1}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
                   aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-gray-600">
-                <input type="checkbox" className="rounded border-gray-300" />
-                Se souvenir de moi
-              </label>
-              <Link to="/auth/mot-de-passe-oublie" className="text-sm text-secondary-700 hover:text-secondary-700 font-medium">
+            <div className="flex justify-end">
+              <Link to="/auth/mot-de-passe-oublie" className="text-sm text-primary-700 hover:underline font-semibold">
                 Mot de passe oublié ?
               </Link>
             </div>
-            <Button type="submit" className="w-full bg-secondary-500 hover:bg-secondary-400 text-primary-900 font-semibold" size="lg" isLoading={isLoading}>
+            <Button type="submit" className="w-full" size="lg" isLoading={isLoading}>
               Se connecter
             </Button>
           </form>
@@ -124,7 +114,7 @@ export function Login() {
                 <div className="w-full border-t border-gray-200" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-2 text-gray-400">ou continuer avec</span>
+                <span className="bg-white px-2 text-gray-500">ou continuer avec</span>
               </div>
             </div>
             <button
@@ -153,12 +143,11 @@ export function Login() {
 
         <p className="text-center mt-6 text-sm text-gray-500">
           Pas encore de compte ?{' '}
-          <Link to="/auth/inscription" className="text-secondary-700 font-semibold hover:text-secondary-700">
+          <Link to="/auth/inscription" className="text-primary-700 font-semibold hover:underline">
             Créer un compte
           </Link>
         </p>
-      </div>
-    </div>
+      </AuthLayout>
     </>
   );
 }

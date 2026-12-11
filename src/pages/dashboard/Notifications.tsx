@@ -59,7 +59,7 @@ export function Notifications() {
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-primary-900 text-sm">{notif.title}</div>
                 <p className="text-sm text-gray-500 mt-0.5">{notif.message}</p>
-                <span className="text-xs text-gray-400 mt-1 block">{formatRelativeTime(notif.created_at)}</span>
+                <span className="text-xs text-gray-500 mt-1 block">{formatRelativeTime(notif.created_at)}</span>
                 {notif.link?.startsWith('/') && (
                   <Link
                     to={notif.link}
@@ -73,7 +73,7 @@ export function Notifications() {
               {!notif.is_read && (
                 <button
                   onClick={() => markRead.mutate(notif.id)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-secondary-700 hover:bg-secondary-50 transition-colors shrink-0"
+                  className="p-1.5 rounded-lg text-gray-500 hover:text-secondary-700 hover:bg-secondary-50 transition-colors shrink-0"
                   title="Marquer comme lu"
                   aria-label="Marquer comme lu"
                 >

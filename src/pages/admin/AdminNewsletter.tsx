@@ -102,7 +102,7 @@ function Subscribers() {
         ]} />
         <div className="flex flex-col gap-2 lg:flex-row">
           <label className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
             <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Rechercher une adresse e-mail"
               aria-label="Rechercher" className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-3 text-sm" />
           </label>
@@ -116,7 +116,7 @@ function Subscribers() {
 
       <Panel>
         <DataTable headers={['E-mail', 'Statut', 'Source', 'Inscription', 'Actions']}
-          empty={list.data && list.data.data.length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucun abonné ne correspond.</p> : null}>
+          empty={list.data && list.data.data.length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucun abonné ne correspond.</p> : null}>
           {(list.data?.data || []).map((sub) => (
             <tr key={sub.id}>
               <td className="max-w-[16rem] truncate px-5 py-3 font-medium text-primary-900">{sub.email}</td>
@@ -161,7 +161,7 @@ function Subscribers() {
                   <li key={e.id}>
                     <span className="font-semibold text-gray-800">{EVENT_LABELS[e.event] ?? e.event}</span> · {new Date(e.created_at).toLocaleString('fr-FR')}
                     {e.source && <> · formulaire « {e.source} »</>}
-                    {e.ip_hash && <span className="block font-mono text-[10px] text-gray-400">IP (empreinte SHA-256) {e.ip_hash.slice(0, 16)}…</span>}
+                    {e.ip_hash && <span className="block font-mono text-[10px] text-gray-500">IP (empreinte SHA-256) {e.ip_hash.slice(0, 16)}…</span>}
                   </li>
                 ))}
                 {events.data?.length === 0 && <li>Inscription antérieure au suivi du consentement.</li>}
@@ -257,7 +257,7 @@ function Campaigns() {
 
       <Panel>
         <DataTable headers={['Campagne', 'Statut', 'Destinataires', 'Envoyés', 'Livrés', 'Ouverts', 'Clics', 'Échecs', 'Actions']}
-          empty={campaigns.data?.length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune campagne.</p> : null}>
+          empty={campaigns.data?.length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune campagne.</p> : null}>
           {(campaigns.data || []).map((c) => (
             <tr key={c.id}>
               <td className="px-5 py-3"><p className="max-w-[16rem] truncate font-medium text-primary-900">{c.subject}</p>

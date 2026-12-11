@@ -26,7 +26,7 @@ export function AdminFinance() {
     <div>
       <PageHeader title="Rapports financiers" subtitle="Revenus confirmés par période, source et moyen de paiement (HTG)."
         actions={
-          <div className="flex gap-2">
+          <div className="grid w-full gap-2 min-[400px]:grid-cols-2">
             <Input aria-label="Du" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
             <Input aria-label="Au" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
           </div>

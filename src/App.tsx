@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { Analytics } from '@/components/seo/Analytics';
 
 const Home = lazy(() => import('@/pages/public/Home').then(m => ({ default: m.Home })));
@@ -76,6 +77,7 @@ export default function App() {
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Analytics />
+      <ScrollToTop />
       <Routes>
         {/* Public Routes */}
         <Route element={<PublicLayout />}>

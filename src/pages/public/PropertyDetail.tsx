@@ -7,8 +7,12 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Head } from '@/components/seo/Head';
 import { PropertyContactActions } from '@/components/property/PropertyContactActions';
 import { useProperty } from '@/hooks/useProperty';
+import { usePropertiesByCity } from '@/hooks/useProperties';
+import { PropertyCard } from '@/components/ui/PropertyCard';
+import type { Property } from '@/types';
 import { formatPrice, formatDate, getListingTypeLabel, getPropertyTypeLabel, generatePropertyUrl } from '@/lib/utils';
 import { InquiryForm } from '@/components/property/InquiryForm';
+import { ReportListing } from '@/components/property/ReportListing';
 import { ShareButton } from '@/components/property/ShareButton';
 import { PremiumBadge, SponsoredBadge, VerifiedBadge } from '@/components/ui/PromoBadges';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -45,7 +49,7 @@ export function PropertyDetail() {
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Annonce introuvable</h1>
           <p className="text-gray-500 mb-6">Cette annonce n&apos;existe pas ou a été supprimée.</p>
           <Link to="/annonces">
-            <Button>Retour aux annonces</Button>
+            <Button as="span">Retour aux annonces</Button>
           </Link>
         </div>
       </div>
@@ -88,19 +92,19 @@ export function PropertyDetail() {
         ] : undefined}
       />
       <div className="bg-gray-50 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 pt-4 pb-10 sm:px-6 sm:py-8 lg:px-8">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <nav aria-label="Fil d’Ariane" className="mb-4 flex items-center gap-2 text-sm text-gray-600">
           <Link to="/" className="hover:text-secondary-700">Accueil</Link>
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="h-4 w-4 shrink-0" />
           <Link to="/annonces" className="hover:text-secondary-700">Annonces</Link>
-          <ChevronRight className="w-4 h-4" />
-          <span className="text-gray-900">{property.title}</span>
+          <ChevronRight className="h-4 w-4 shrink-0" />
+          <span aria-current="page" className="truncate text-gray-900">{property.title}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="min-w-0 lg:col-span-2 space-y-6">
             {/* Gallery */}
             <PropertyGallery
               images={galleryImages}
@@ -122,45 +126,51 @@ export function PropertyDetail() {
             )}
 
             {/* Info */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 lg:p-8">
-              <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+            <div className="bg-white rounded-3xl border border-gray-100 p-5 shadow-card sm:p-6 lg:p-8">
+              <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
                 <MapPin className="w-4 h-4" />
                 <span>{property.neighborhood?.name ? `${property.neighborhood.name}, ` : ''}{property.city?.name}</span>
               </div>
 
-              <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">{property.title}</h1>
+              <h1 className="text-balance text-2xl lg:text-4xl font-extrabold text-primary-900 mb-3">{property.title}</h1>
 
-              <div className="text-3xl font-bold text-primary-700 mb-6">
+              <div className="font-display text-3xl font-extrabold tabular-nums text-primary-700 mb-6">
                 {formatPrice(property.price, property.price_currency)}
                 {property.listing_type === 'rent' && <span className="text-base font-normal text-gray-500">/mois</span>}
                 {property.price_negotiable && (
-                  <span className="ml-3 text-sm font-normal text-success-500">Négociable</span>
+                  <span className="ml-3 align-middle rounded-full bg-success-50 px-2.5 py-1 font-sans text-xs font-semibold text-success-700">Négociable</span>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+              <div className="grid grid-cols-4 gap-2 sm:gap-4 mb-8">
                 {property.bedrooms > 0 && (
-                  <div className="bg-gray-50 rounded-xl p-4 text-center">
-                    <BedDouble className="w-6 h-6 text-secondary-700 mx-auto mb-1" />
-                    <span className="text-sm font-medium">{property.bedrooms} Chambres</span>
+                  <div className="bg-gray-50 rounded-2xl px-1 py-3 sm:p-4 text-center">
+                    <BedDouble className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 mx-auto mb-1" />
+                    <span className="block text-xs font-semibold text-primary-900 sm:text-sm">{property.bedrooms} chambre{property.bedrooms > 1 ? 's' : ''}</span>
                   </div>
                 )}
                 {property.bathrooms > 0 && (
-                  <div className="bg-gray-50 rounded-xl p-4 text-center">
-                    <Bath className="w-6 h-6 text-secondary-700 mx-auto mb-1" />
-                    <span className="text-sm font-medium">{property.bathrooms} SDB</span>
+                  <div className="bg-gray-50 rounded-2xl px-1 py-3 sm:p-4 text-center">
+                    <Bath className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 mx-auto mb-1" />
+                    <span className="block text-xs font-semibold text-primary-900 sm:text-sm">{property.bathrooms} SDB</span>
                   </div>
                 )}
                 {property.building_area && (
-                  <div className="bg-gray-50 rounded-xl p-4 text-center">
-                    <Maximize className="w-6 h-6 text-secondary-700 mx-auto mb-1" />
-                    <span className="text-sm font-medium">{property.building_area} m²</span>
+                  <div className="bg-gray-50 rounded-2xl px-1 py-3 sm:p-4 text-center">
+                    <Maximize className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 mx-auto mb-1" />
+                    <span className="block text-xs font-semibold text-primary-900 sm:text-sm">{property.building_area} m²</span>
                   </div>
                 )}
-                <div className="bg-gray-50 rounded-xl p-4 text-center">
-                  <Building className="w-6 h-6 text-secondary-700 mx-auto mb-1" />
-                  <span className="text-sm font-medium">{property.floors} {property.floors > 1 ? 'Étages' : 'Étage'}</span>
-                </div>
+                {property.property_type !== 'land' && <div className="bg-gray-50 rounded-2xl px-1 py-3 sm:p-4 text-center">
+                  <Building className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 mx-auto mb-1" />
+                  <span className="block text-xs font-semibold text-primary-900 sm:text-sm">{property.floors} {property.floors > 1 ? 'étages' : 'étage'}</span>
+                </div>}
+                {property.land_area && !property.building_area && (
+                  <div className="bg-gray-50 rounded-2xl px-1 py-3 sm:p-4 text-center">
+                    <Maximize className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 mx-auto mb-1" />
+                    <span className="block text-xs font-semibold text-primary-900 sm:text-sm">{property.land_area} m²</span>
+                  </div>
+                )}
               </div>
 
               {availableFrom && (
@@ -170,7 +180,7 @@ export function PropertyDetail() {
               )}
 
               <h2 className="text-lg font-semibold text-gray-900 mb-3">Description</h2>
-              <p className="text-gray-600 leading-relaxed whitespace-pre-line">{property.description}</p>
+              <p className="max-w-prose text-gray-700 leading-relaxed whitespace-pre-line">{property.description}</p>
 
               <div className="flex items-center gap-4 mt-6 pt-4 border-t border-gray-100 text-sm text-gray-500">
                 <span className="flex items-center gap-1"><Eye className="w-4 h-4" /> {property.views_count} vues</span>
@@ -196,7 +206,7 @@ export function PropertyDetail() {
 
             {/* Amenities */}
             {property.amenities && property.amenities.length > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-200 p-6 lg:p-8">
+              <div className="bg-white rounded-3xl border border-gray-100 shadow-card p-5 sm:p-6 lg:p-8">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Équipements</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {property.amenities.map((pa, i) => {
@@ -214,9 +224,9 @@ export function PropertyDetail() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div id="contact" className="scroll-mt-24 space-y-6 lg:sticky lg:top-24 lg:self-start">
             {/* Contact Card */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-24">
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-card p-5 sm:p-6">
               <h3 className="font-semibold text-gray-900 mb-4">Contacter</h3>
 
               {property.agency ? (
@@ -224,7 +234,7 @@ export function PropertyDetail() {
                   {property.agency.logo_url ? (
                     <img src={property.agency.logo_url} alt={property.agency.name} className="w-12 h-12 rounded-full object-cover" />
                   ) : (
-                    <div className="w-12 h-12 bg-secondary-100 rounded-full flex items-center justify-center text-secondary-700 font-medium">
+                    <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-semibold">
                       {property.agency.name[0]}
                     </div>
                   )}
@@ -241,7 +251,7 @@ export function PropertyDetail() {
                   {property.owner.avatar_url ? (
                     <img src={property.owner.avatar_url} alt={property.owner.first_name} className="w-12 h-12 rounded-full object-cover" />
                   ) : (
-                    <div className="w-12 h-12 bg-secondary-100 rounded-full flex items-center justify-center text-secondary-700 font-medium">
+                    <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-semibold">
                       {property.owner.first_name[0]}{property.owner.last_name[0]}
                     </div>
                   )}
@@ -266,12 +276,13 @@ export function PropertyDetail() {
                   <InquiryForm propertyId={property.id} propertyTitle={property.title} />
                 </div>
               )}
+              <ReportListing propertyId={property.id} />
             </div>
 
             <AdSlot placement="property_sidebar" />
 
             {/* Category Info */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6">
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-card p-5 sm:p-6">
               <h3 className="font-semibold text-gray-900 mb-3">Détails</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
@@ -298,8 +309,36 @@ export function PropertyDetail() {
             </div>
           </div>
         </div>
+
+        <SimilarListings property={property} />
       </div>
     </div>
+
+    {/* Phones: price and contact always within thumb reach */}
+    {available && (
+      <div className="safe-area-bottom fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur-md lg:hidden">
+        <div className="flex items-center gap-3 px-4 py-2.5">
+          <p className="min-w-0 flex-1">
+            <span className="block truncate font-display text-lg font-extrabold tabular-nums text-primary-900">{formatPrice(property.price, property.price_currency)}</span>
+            <span className="block truncate text-xs text-gray-600">{property.listing_type === 'rent' ? 'par mois' : property.title}</span>
+          </p>
+          <a href="#contact" className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-2xl bg-secondary-500 px-6 text-sm font-bold text-primary-900">Contacter</a>
+        </div>
+      </div>
+    )}
     </>
+  );
+}
+
+/** Keeps the visit going: other live listings in the same city. */
+function SimilarListings({ property }: { property: Property }) {
+  const { data } = usePropertiesByCity(property.city_id, 4);
+  const others = (data ?? []).filter((p) => p.id !== property.id).slice(0, 3);
+  if (others.length === 0) return null;
+  return (
+    <section className="mt-14" aria-labelledby="similar-title">
+      <h2 id="similar-title" className="mb-6 text-2xl font-bold text-primary-900">Autres biens dans cette ville</h2>
+      <div className="rail">{others.map((p) => <PropertyCard key={p.id} property={p} />)}</div>
+    </section>
   );
 }

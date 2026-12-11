@@ -83,7 +83,7 @@ export function AdminSubscriptions() {
       }>
         {subs.isLoading ? <LoadingSpinner className="py-12" /> : (
           <DataTable headers={['Abonné', 'Formule', 'Cycle', 'Montant', 'Fin de période', 'Statut']}
-            empty={(subs.data || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucun abonnement.</p> : null}>
+            empty={(subs.data || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucun abonnement.</p> : null}>
             {(subs.data || []).map((s) => (
               <tr key={s.id}>
                 <td className="px-5 py-3">{s.agency ? <><p className="font-medium">{s.agency.name}</p><p className="text-xs text-gray-500">Agence</p></> :

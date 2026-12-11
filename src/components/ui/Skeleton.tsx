@@ -17,17 +17,12 @@ export function Skeleton({ className }: SkeletonProps) {
 
 export function PropertyCardSkeleton() {
   return (
-    <div className="rounded-2xl bg-white border border-gray-100 shadow-card overflow-hidden">
-      <Skeleton className="aspect-[4/3] w-full rounded-none" />
-      <div className="p-4 space-y-3">
-        <Skeleton className="h-4 w-3/4" />
+    <div aria-hidden="true">
+      <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
+      <div className="space-y-2.5 px-1 pt-4">
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-4 w-4/5" />
         <Skeleton className="h-4 w-1/2" />
-        <div className="flex gap-2">
-          <Skeleton className="h-6 w-16 rounded-full" />
-          <Skeleton className="h-6 w-16 rounded-full" />
-          <Skeleton className="h-6 w-16 rounded-full" />
-        </div>
-        <Skeleton className="h-8 w-1/3" />
       </div>
     </div>
   );

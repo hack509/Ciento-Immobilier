@@ -15,13 +15,11 @@ export function Agencies() {
     <>
       <Head title="Agences immobilières" description="Les agences immobilières vérifiées présentes sur Ciento-Immobilier." url="/agences" />
       <PageHero
-        eyebrow="Professionnels vérifiés"
-        icon={Building}
         title="Les agences"
         highlight="de confiance"
         subtitle="Chaque agence est validée par notre équipe avant d’apparaître dans l’annuaire."
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Agences' }]}
-        actions={<Link to="/tarifs"><Button variant="outlineLight">Vous êtes une agence ?</Button></Link>}
+        actions={<Link to="/tarifs"><Button as="span" variant="outlineLight">Vous êtes une agence ?</Button></Link>}
       />
       <div className="bg-gray-50 py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -46,7 +44,7 @@ export function Agencies() {
                     {agency.tagline && <p className="mt-4 line-clamp-2 text-sm text-gray-600">{agency.tagline}</p>}
                     <div className="mt-auto flex items-center gap-4 pt-5 text-xs text-gray-500">
                       {agency.city?.name && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{agency.city.name}</span>}
-                      <span className="flex items-center gap-1"><HomeIcon className="h-3.5 w-3.5" />{agency.properties_count} annonce(s)</span>
+                      <span className="flex items-center gap-1"><HomeIcon className="h-3.5 w-3.5" />{agency.properties_count} annonce{agency.properties_count > 1 ? 's' : ''}</span>
                     </div>
                   </Link>
                 </li>

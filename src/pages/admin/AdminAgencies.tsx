@@ -35,7 +35,7 @@ export function AdminAgencies() {
       <Panel>
         {isLoading ? <LoadingSpinner className="py-16" /> : (
           <DataTable headers={['Agence', 'Titulaire', 'Contact', 'Demande', 'Statut', 'Actions']}
-            empty={(agencies || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune agence.</p> : null}>
+            empty={(agencies || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune agence.</p> : null}>
             {(agencies || []).map((a) => (
               <tr key={a.id}>
                 <td className="px-5 py-3">
@@ -58,7 +58,7 @@ export function AdminAgencies() {
                     ) : (
                       <Button size="sm" variant="ghost" icon={<RotateCcw className="h-4 w-4" />} onClick={() => setDecision({ agency: a, verified: a.is_verified, active: true, label: 'Réactiver l’agence' })}>Réactiver</Button>
                     )}
-                    {a.is_verified && <Link to={`/agences/${a.slug}`} target="_blank" className="p-2 text-gray-400 hover:text-brand-blue" aria-label="Page publique"><ExternalLink className="h-4 w-4" /></Link>}
+                    {a.is_verified && <Link to={`/agences/${a.slug}`} target="_blank" className="p-2 text-gray-500 hover:text-brand-blue" aria-label="Page publique"><ExternalLink className="h-4 w-4" /></Link>}
                   </div>
                 </td>
               </tr>

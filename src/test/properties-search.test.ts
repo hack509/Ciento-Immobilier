@@ -37,6 +37,19 @@ describe('public search', () => {
     expect(calls).toContainEqual(['eq', ['status', 'active']]);
   });
 
+  it('compares a budget only with listings priced in the same currency', async () => {
+    await propertiesService.getAll({ min_price: 50000, max_price: 100000, price_currency: 'USD' });
+    expect(calls).toContainEqual(['eq', ['price_currency', 'USD']]);
+
+    calls.length = 0;
+    await propertiesService.getAll({ max_price: 500000 });
+    expect(calls).toContainEqual(['eq', ['price_currency', 'HTG']]);
+
+    calls.length = 0;
+    await propertiesService.getAll({});
+    expect(calls.some(([, args]) => args[0] === 'price_currency')).toBe(false);
+  });
+
   it('ranks sponsored then premium listings before the requested order', async () => {
     await propertiesService.getAll({ sort_by: 'price', sort_order: 'asc' });
     const orders = calls.filter(([m]) => m === 'order').map(([, a]) => a[0]);
@@ -56,7 +69,7 @@ describe('public search', () => {
     });
     expect(calls).toEqual(expect.arrayContaining([
       ['eq', ['city_id', 'c1']], ['eq', ['neighborhood_id', 'n1']], ['eq', ['property_type', 'house']],
-      ['eq', ['listing_type', 'rent']], ['gte', ['price', 100]], ['lte', ['price', 900]],
+      ['in', ['listing_type', ['rent', 'sale_or_rent']]], ['gte', ['price', 100]], ['lte', ['price', 900]],
       ['gte', ['bedrooms', 3]], ['gte', ['bathrooms', 2]], ['gte', ['building_area', 120]],
     ]));
     const availability = calls.find(([m, a]) => m === 'or' && String(a[0]).startsWith('available_from'));

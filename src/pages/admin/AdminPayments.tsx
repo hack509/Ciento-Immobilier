@@ -31,16 +31,16 @@ export function AdminPayments() {
       <Panel>
         {isLoading ? <LoadingSpinner className="py-16" /> : (
           <DataTable headers={['Date', 'Client', 'Objet', 'Moyen', 'Montant', 'Statut', 'Actions']}
-            empty={(payments || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune transaction.</p> : null}>
+            empty={(payments || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune transaction.</p> : null}>
             {(payments || []).map((p) => (
               <tr key={p.id}>
-                <td className="whitespace-nowrap px-5 py-3 text-xs">{formatDate(p.created_at)}<br /><span className="font-mono text-gray-400">{p.id.slice(0, 8).toUpperCase()}</span></td>
+                <td className="whitespace-nowrap px-5 py-3 text-xs">{formatDate(p.created_at)}<br /><span className="font-mono text-gray-500">{p.id.slice(0, 8).toUpperCase()}</span></td>
                 <td className="px-5 py-3 text-xs">{p.user?.first_name} {p.user?.last_name}<br /><span className="text-gray-500">{p.user?.email}</span></td>
                 <td className="px-5 py-3"><p className="font-medium">{PAYMENT_PURPOSE_LABELS[p.purpose]}</p><p className="max-w-[16rem] truncate text-xs text-gray-500">{p.description}</p></td>
-                <td className="px-5 py-3 text-xs">{PAYMENT_PROVIDER_LABELS[p.provider]}{p.provider_reference && <span className="block font-mono text-gray-400">{p.provider_reference}</span>}</td>
+                <td className="px-5 py-3 text-xs">{PAYMENT_PROVIDER_LABELS[p.provider]}{p.provider_reference && <span className="block font-mono text-gray-500">{p.provider_reference}</span>}</td>
                 <td className="whitespace-nowrap px-5 py-3 font-semibold tabular-nums">{formatPrice(p.amount, p.currency)}</td>
                 <td className="px-5 py-3"><StatusBadge status={p.status} label={PAYMENT_STATUS_LABELS[p.status]} />
-                  {p.failure_reason && <span className="mt-1 block text-xs text-gray-400">{p.failure_reason}</span>}</td>
+                  {p.failure_reason && <span className="mt-1 block text-xs text-gray-500">{p.failure_reason}</span>}</td>
                 <td className="px-5 py-3">
                   {(p.status === 'pending' || p.status === 'failed') && (
                     <Button size="sm" icon={<CheckCircle2 className="h-4 w-4" />} onClick={() => setAction({ kind: 'confirm', payment: p })}>Confirmer</Button>

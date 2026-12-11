@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { PageHero } from '@/components/ui/PageHero';
 import { Head } from '@/components/seo/Head';
-import { HelpCircle, ChevronDown, Search, Mail, Phone, MapPin } from 'lucide-react';
+import { ChevronDown, Search, Mail, Phone, MapPin } from 'lucide-react';
 import { CONTACT_EMAIL, CONTACT_PHONES } from '@/lib/constants';
 
 const faqSections = [
@@ -48,7 +48,7 @@ const faqSections = [
     questions: [
       {
         q: 'Comment publier une annonce ?',
-        a: 'Connectez-vous à votre compte, allez dans "Tableau de bord" puis "Nouvelle annonce". Remplissez le formulaire avec les détails de votre bien (type, localisation, prix, surface, photos, description). Votre annonce sera publiée immédiatement après validation.',
+        a: 'Connectez-vous à votre compte, allez dans "Tableau de bord" puis "Nouvelle annonce". Remplissez le formulaire avec les détails de votre bien (type, localisation, prix, surface, photos, description). Votre annonce est publiée après vérification par notre équipe.',
       },
       {
         q: 'Puis-je modifier ou supprimer mon annonce ?',
@@ -77,7 +77,7 @@ const faqSections = [
       },
       {
         q: 'Puis-je être notifié de nouvelles annonces ?',
-        a: 'Oui, abonnez-vous à notre newsletter pour recevoir les meilleures offres dans votre boîte mail. Vous pouvez également activer les notifications dans vos paramètres pour être alerté par push notification.',
+        a: 'Oui, abonnez-vous à notre newsletter pour recevoir les meilleures offres dans votre boîte mail.',
       },
     ],
   },
@@ -94,11 +94,14 @@ const faqSections = [
       },
       {
         q: 'Comment signaler une annonce frauduleuse ?',
-        a: 'Sur chaque annonce, vous trouverez un lien "Signaler" en bas de page. Sélectionnez le motif du signalement et notre équipe examinera le cas dans les plus brefs délais. Les annonces signalées et confirmées frauduleuses seront supprimées.',
+        a: 'Sur chaque annonce, vous trouverez un lien « Signaler cette annonce » sous les coordonnées de l\'annonceur (connexion requise). Sélectionnez le motif du signalement et notre équipe examinera le cas dans les plus brefs délais. Les annonces signalées et confirmées frauduleuses seront supprimées.',
       },
     ],
   },
 ];
+
+/** Accent- and case-insensitive search. */
+const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 function FaqItem({ question, answer }: { question: string; answer: string }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -106,12 +109,14 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
       <button
+        type="button"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-gray-50 transition-colors"
       >
         <span className="font-medium text-gray-800 text-sm sm:text-base">{question}</span>
         <ChevronDown
-          className={`w-5 h-5 text-gray-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-5 h-5 text-gray-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
       {isOpen && (
@@ -126,7 +131,11 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
 export function FAQ() {
   const [activeSection, setActiveSection] = useState(faqSections[0].title);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const currentSection = faqSections.find((s) => s.title === activeSection);
+  const [query, setQuery] = useState('');
+  const results = query.trim().length > 1
+    ? faqSections.flatMap((s) => s.questions).filter(({ q, a }) => normalize(q + ' ' + a).includes(normalize(query.trim())))
+    : null;
+  const currentSection = results ? { title: `${results.length} réponse${results.length > 1 ? 's' : ''} pour « ${query.trim()} »`, questions: results } : faqSections.find((s) => s.title === activeSection);
 
   // Scroll active tab into view on mobile
   useEffect(() => {
@@ -141,14 +150,19 @@ export function FAQ() {
     <div className="bg-gray-50 min-h-screen">
       <Head title="Questions fréquentes" description="Réponses aux questions fréquentes sur Ciento-Immobilier : annonces, comptes, sécurité, offres professionnelles." url="/faq" />
       <PageHero
-        eyebrow="Aide"
-        icon={HelpCircle}
+        tone="light"
         title="Questions"
         highlight="fréquentes"
-        subtitle="Trouvez rapidement les réponses à vos questions"
+        subtitle="Publication, recherche, paiement : les réponses aux questions les plus courantes."
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'FAQ' }]}
-        size="sm"
-      />
+      >
+        <label className="relative mt-7 block max-w-xl">
+          <span className="sr-only">Rechercher dans la FAQ</span>
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" aria-hidden="true" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ex. : publier, favoris, paiement"
+            className="min-h-[52px] w-full rounded-full border border-gray-200 bg-white pl-12 pr-5 text-base text-primary-900 shadow-card focus:border-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-600/15" />
+        </label>
+      </PageHero>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
 
@@ -163,9 +177,9 @@ export function FAQ() {
               <button
                 key={section.title}
                 data-active={activeSection === section.title}
-                onClick={() => setActiveSection(section.title)}
+                onClick={() => { setActiveSection(section.title); setQuery(''); }}
                 className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                  activeSection === section.title
+                  !results && activeSection === section.title
                     ? 'bg-secondary-500 text-primary-900'
                     : 'bg-white text-gray-600 border border-gray-200 hover:border-secondary-300'
                 }`}
@@ -181,21 +195,13 @@ export function FAQ() {
           {/* Desktop Sidebar */}
           <div className="hidden lg:block lg:col-span-1">
             <div className="bg-white rounded-xl shadow-sm p-4 sticky top-24">
-              <div className="relative mb-4">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder:text-gray-400 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20"
-                />
-              </div>
               <nav className="space-y-1">
                 {faqSections.map((section) => (
                   <button
                     key={section.title}
-                    onClick={() => setActiveSection(section.title)}
+                    onClick={() => { setActiveSection(section.title); setQuery(''); }}
                     className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      activeSection === section.title
+                      !results && activeSection === section.title
                         ? 'bg-secondary-50 text-secondary-700'
                         : 'text-gray-600 hover:bg-gray-50'
                     }`}
@@ -215,6 +221,7 @@ export function FAQ() {
                   {currentSection.title}
                 </h2>
                 <div className="space-y-3">
+                  {currentSection.questions.length === 0 && <p className="text-gray-600">Aucune réponse trouvée. Essayez un autre mot ou écrivez-nous ci-dessous.</p>}
                   {currentSection.questions.map((item) => (
                     <FaqItem key={item.q} question={item.q} answer={item.a} />
                   ))}
@@ -224,9 +231,9 @@ export function FAQ() {
 
             {/* Contact CTA */}
             <div className="mt-12 bg-primary-800 rounded-xl p-6 sm:p-8 text-center">
-              <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
+              <h2 className="text-lg sm:text-xl font-bold text-white mb-2">
                 Vous n&apos;avez pas trouvé votre réponse ?
-              </h3>
+              </h2>
               <p className="text-primary-200 mb-6 text-sm sm:text-base">
                 Notre équipe est disponible pour répondre à toutes vos questions.
               </p>

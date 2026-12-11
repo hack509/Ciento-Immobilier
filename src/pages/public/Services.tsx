@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Briefcase, PhoneCall, FileCheck2, Users } from 'lucide-react';
+import { ArrowRight, PhoneCall, FileCheck2, Users } from 'lucide-react';
 import { PageHero } from '@/components/ui/PageHero';
 import { Head } from '@/components/seo/Head';
 import { Button } from '@/components/ui/Button';
@@ -25,15 +25,13 @@ export function Services() {
         url="/services"
       />
       <PageHero
-        eyebrow="Services immobiliers"
-        icon={Briefcase}
         title="Des experts à vos côtés,"
         highlight="à chaque étape"
         subtitle="Estimation, évaluation, achat, vente, gestion locative : l’équipe Ciento-Immobilier vous accompagne avec rigueur et une connaissance fine du marché haïtien."
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Services' }]}
         actions={
           <a href="#services-list">
-            <Button size="lg">Découvrir nos services</Button>
+            <Button as="span" size="lg">Découvrir nos services</Button>
           </a>
         }
         size="lg"

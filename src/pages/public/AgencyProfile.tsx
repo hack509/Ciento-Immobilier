@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { Globe, Mail, MapPin, Phone, MessageCircle, Building } from 'lucide-react';
+import { ChevronRight, Globe, Mail, MapPin, Phone, MessageCircle, Building } from 'lucide-react';
 import { Head } from '@/components/seo/Head';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -20,13 +20,13 @@ export function AgencyProfile() {
       <div className="py-32 text-center">
         <Head title="Agence introuvable" noindex />
         <h1 className="text-2xl font-bold text-primary-900">Agence introuvable</h1>
-        <Link to="/agences" className="mt-6 inline-block"><Button>Voir les agences</Button></Link>
+        <Link to="/agences" className="mt-6 inline-block"><Button as="span">Voir les agences</Button></Link>
       </div>
     );
   }
 
   // Enterprise agencies may set their own accent colour (validated hex in the database).
-  const accent = agency.brand_color || '#1D3E91';
+  const accent = agency.brand_color || '#F4D000';
   const whatsapp = agency.whatsapp?.replace(/[^\d]/g, '');
 
   return (
@@ -50,12 +50,14 @@ export function AgencyProfile() {
       />
 
       <section className="relative isolate overflow-hidden bg-primary-900">
-        {agency.cover_url ? (
-          <img src={agency.cover_url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-30" />
-        ) : null}
-        <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${accent} 0%, rgb(10 22 40 / 0.92) 70%)` }} />
-        <div aria-hidden="true" className="hero-grid absolute inset-0" />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-brand-yellow" />
+        {agency.cover_url && (
+          <>
+            <img src={agency.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 bg-primary-900/85" />
+          </>
+        )}
+        {/* The agency's own colour stays an accent: any hex remains readable */}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5" style={{ backgroundColor: accent }} />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:px-6 sm:py-16 lg:px-8">
           {agency.logo_url ? (
             <img src={agency.logo_url} alt={agency.name} className="h-24 w-24 rounded-2xl bg-white object-contain p-2 shadow-float" />
@@ -63,22 +65,24 @@ export function AgencyProfile() {
             <span className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white text-3xl font-extrabold text-brand-blue shadow-float">{agency.name[0]}</span>
           )}
           <div className="min-w-0 flex-1">
-            <nav aria-label="Fil d’Ariane" className="mb-2 text-xs text-primary-200">
-              <Link to="/agences" className="hover:text-white">Agences</Link> / <span className="text-white">{agency.name}</span>
+            <nav aria-label="Fil d’Ariane" className="mb-2 flex items-center gap-1.5 text-sm text-primary-200">
+              <Link to="/agences" className="inline-flex min-h-[36px] items-center underline-offset-4 hover:text-white hover:underline">Agences</Link>
+              <ChevronRight className="h-4 w-4 opacity-60" aria-hidden="true" />
+              <span aria-current="page" className="font-semibold text-white">{agency.name}</span>
             </nav>
             <h1 className="text-3xl font-extrabold text-white sm:text-4xl">{agency.name}</h1>
             {agency.tagline && <p className="mt-2 max-w-2xl text-primary-100">{agency.tagline}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-primary-100">
               {agency.is_verified && <VerifiedBadge label="Agence vérifiée" />}
               {agency.city?.name && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{agency.city.name}</span>}
-              <span>{agency.properties_count} annonce(s)</span>
+              <span>{agency.properties_count} annonce{agency.properties_count > 1 ? 's' : ''}</span>
             </div>
           </div>
           <div className="flex flex-col gap-2 sm:w-56">
-            <a href={`tel:${agency.phone}`}><Button className="w-full" icon={<Phone className="h-4 w-4" />}>Appeler</Button></a>
+            <a href={`tel:${agency.phone}`}><Button as="span" className="w-full" icon={<Phone className="h-4 w-4" />}>Appeler</Button></a>
             {whatsapp && (
               <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
-                <Button variant="outlineLight" className="w-full" icon={<MessageCircle className="h-4 w-4" />}>WhatsApp</Button>
+                <Button as="span" variant="outlineLight" className="w-full" icon={<MessageCircle className="h-4 w-4" />}>WhatsApp</Button>
               </a>
             )}
           </div>

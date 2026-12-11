@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div aria-live="polite" aria-atomic="false"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-4 sm:items-end">
+        className="pointer-events-none fixed inset-x-0 bottom-20 lg:bottom-4 z-[100] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-4 sm:items-end">
         {items.map((t) => {
           const Icon = icons[t.tone];
           return (
@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               className={cn('pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border p-3 text-sm shadow-float animate-in', tones[t.tone])}>
               <Icon className="mt-0.5 h-4.5 w-4.5 shrink-0" />
               <p className="flex-1 text-gray-800">{t.message}</p>
-              <button type="button" onClick={() => dismiss(t.id)} aria-label="Fermer" className="rounded p-0.5 text-gray-400 hover:text-gray-600">
+              <button type="button" onClick={() => dismiss(t.id)} aria-label="Fermer" className="rounded p-0.5 text-gray-500 hover:text-gray-600">
                 <X className="h-4 w-4" />
               </button>
             </div>
