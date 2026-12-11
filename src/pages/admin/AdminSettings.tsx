@@ -83,13 +83,13 @@ export function AdminSettings() {
       }>
         {logs.isLoading ? <LoadingSpinner className="py-12" /> : (
           <DataTable headers={['Quand', 'Acteur', 'Action', 'Entité', 'Changements']}
-            empty={(logs.data || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune entrée.</p> : null}>
+            empty={(logs.data || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune entrée.</p> : null}>
             {(logs.data || []).map((log) => (
               <tr key={log.id}>
                 <td className="whitespace-nowrap px-5 py-3 text-xs">{formatRelativeTime(log.created_at)}</td>
-                <td className="px-5 py-3 text-xs">{log.actor_role ?? 'système'}<br /><span className="font-mono text-gray-400">{log.actor_id?.slice(0, 8) ?? '—'}</span></td>
+                <td className="px-5 py-3 text-xs">{log.actor_role ?? 'système'}<br /><span className="font-mono text-gray-500">{log.actor_id?.slice(0, 8) ?? '—'}</span></td>
                 <td className="px-5 py-3 text-xs font-semibold">{log.action}</td>
-                <td className="px-5 py-3 text-xs">{log.entity_type}<br /><span className="font-mono text-gray-400">{log.entity_id?.slice(0, 12)}</span></td>
+                <td className="px-5 py-3 text-xs">{log.entity_type}<br /><span className="font-mono text-gray-500">{log.entity_id?.slice(0, 12)}</span></td>
                 <td className="max-w-md px-5 py-3">
                   <code className="block max-h-24 overflow-auto whitespace-pre-wrap break-all text-[11px] text-gray-600">
                     {log.note ? `Note : ${log.note}\n` : ''}{log.new_values ? JSON.stringify(log.new_values) : ''}

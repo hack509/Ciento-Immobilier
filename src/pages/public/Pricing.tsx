@@ -26,7 +26,7 @@ const CAPABILITY_ROWS: { key: string; label: string }[] = [
 
 function ComparisonTable({ plans }: { plans: SubscriptionPlan[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-card">
+    <div tabIndex={0} role="region" aria-label="Comparaison des formules" className="relative overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-card">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="sr-only">Comparaison des formules</caption>
         <thead>
@@ -83,8 +83,6 @@ export function Pricing() {
         url="/tarifs"
       />
       <PageHero
-        eyebrow="Espace professionnel"
-        icon={BadgeDollarSign}
         title="Des formules pour"
         highlight="développer votre activité"
         subtitle="La consultation des annonces reste 100 % gratuite pour les visiteurs. Les professionnels choisissent la formule adaptée à leur portefeuille."
@@ -94,8 +92,8 @@ export function Pricing() {
       />
 
       <div className="bg-gray-50 pb-20">
-        <div className="mx-auto -mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex justify-center">
+        <div className="relative z-10 mx-auto -mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex justify-center">
             <div className="rounded-full bg-white p-1 shadow-card">
               <CycleToggle value={cycle} onChange={setCycle} saving={bestSaving} />
             </div>
@@ -113,7 +111,7 @@ export function Pricing() {
                     cycle={cycle}
                     action={
                       <Link to={subscribeLink(plan.id)} className="block">
-                        <Button className="w-full" variant={plan.is_highlighted ? 'primary' : 'secondary'}>
+                        <Button as="span" className="w-full" variant={plan.is_highlighted ? 'primary' : 'secondary'}>
                           {plan.trial_days > 0 ? 'Commencer l’essai' : 'Choisir cette formule'}
                         </Button>
                       </Link>
@@ -131,7 +129,7 @@ export function Pricing() {
               icon={<BadgeDollarSign className="h-7 w-7" />}
               title="Formules bientôt disponibles"
               description="Nos offres professionnelles sont en cours de préparation. Contactez-nous pour un accompagnement personnalisé."
-              action={<Link to="/contact"><Button>Nous contacter</Button></Link>}
+              action={<Link to="/contact"><Button as="span">Nous contacter</Button></Link>}
               className="rounded-3xl bg-white shadow-card"
             />
           )}

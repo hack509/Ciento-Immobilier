@@ -1,7 +1,7 @@
 import { Crown, Megaphone, BadgeCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const base = 'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm';
+const base = 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm';
 
 export function SponsoredBadge({ className }: { className?: string }) {
   return (

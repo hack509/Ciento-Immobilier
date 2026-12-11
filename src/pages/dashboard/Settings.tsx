@@ -119,7 +119,7 @@ export function Settings() {
               Notre équipe la traite sur demande pour vérifier votre identité.
             </p>
             <Link to="/contact" className="shrink-0">
-              <Button variant="outline" icon={<LifeBuoy className="h-4 w-4" />}>Contacter le support</Button>
+              <Button as="span" variant="outline" icon={<LifeBuoy className="h-4 w-4" />}>Contacter le support</Button>
             </Link>
           </div>
         </Panel>

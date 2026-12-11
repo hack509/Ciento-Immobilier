@@ -88,7 +88,7 @@ export function AgencySpace() {
         title={agency ? agency.name : 'Créer mon agence'}
         subtitle={agency ? 'Profil professionnel et page publique de votre agence.' : 'Présentez votre agence et publiez votre portefeuille sur Ciento-Immobilier.'}
         actions={agency?.is_verified ? (
-          <Link to={`/agences/${agency.slug}`} target="_blank"><Button variant="outline" icon={<ExternalLink className="h-4 w-4" />}>Voir la page publique</Button></Link>
+          <Link to={`/agences/${agency.slug}`} target="_blank"><Button as="span" variant="outline" icon={<ExternalLink className="h-4 w-4" />}>Voir la page publique</Button></Link>
         ) : null}
       />
 
@@ -125,7 +125,7 @@ export function AgencySpace() {
                       <span className="flex h-32 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 hover:border-secondary-500">
                         {uploading === kind ? <LoadingSpinner size="sm" /> : url ? (
                           <img src={url} alt="" className="h-full w-full object-contain" />
-                        ) : <span className="text-sm text-gray-400">JPEG, PNG ou WebP · 2 Mo max</span>}
+                        ) : <span className="text-sm text-gray-500">JPEG, PNG ou WebP · 2 Mo max</span>}
                       </span>
                       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onUpload(kind, e.target.files?.[0])} />
                     </label>

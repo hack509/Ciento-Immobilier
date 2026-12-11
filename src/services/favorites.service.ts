@@ -30,6 +30,13 @@ class FavoritesService {
     }));
   }
 
+  /** Ids only: one light request feeds the heart of every card on the page. */
+  async ids(): Promise<string[]> {
+    const { data, error } = await supabase.from('favorites').select('property_id');
+    if (error) throw error;
+    return (data || []).map((row) => row.property_id as string);
+  }
+
   async check(propertyId: string): Promise<boolean> {
     const { data, error } = await supabase
       .from('favorites')

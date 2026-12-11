@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X, SearchX, ChevronDown, Building2 } from 'lucide-react';
+import { Search, SlidersHorizontal, X, SearchX, ChevronDown } from 'lucide-react';
 import { PageHero } from '@/components/ui/PageHero';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { PropertyCardSkeleton } from '@/components/ui/Skeleton';
@@ -11,35 +11,46 @@ import { Button } from '@/components/ui/Button';
 import { Head } from '@/components/seo/Head';
 import { useProperties } from '@/hooks/useProperties';
 import { useCities, useNeighborhoods } from '@/hooks/useCities';
-import { useDebounce } from '@/hooks';
-import { PROPERTY_TYPES, LISTING_TYPES, PRICE_RANGES, BEDROOM_OPTIONS } from '@/lib/constants';
-import { cn } from '@/lib/utils';
+import { PROPERTY_TYPES, LISTING_TYPES, priceRangesFor, SORT_OPTIONS, BEDROOM_OPTIONS } from '@/lib/constants';
+import { cn, getListingTypeLabel, getPropertyTypeLabel } from '@/lib/utils';
 import type { PropertyType, ListingType } from '@/types';
 
-const FILTER_KEYS = ['q', 'property_type', 'listing_type', 'city_id', 'neighborhood_id', 'min_price', 'max_price', 'bedrooms', 'bathrooms', 'min_area', 'availability', 'page'] as const;
+const FILTER_KEYS = ['q', 'property_type', 'listing_type', 'city_id', 'neighborhood_id', 'min_price', 'max_price', 'currency', 'bedrooms', 'bathrooms', 'min_area', 'availability', 'sort', 'page'] as const;
 
 const AREA_OPTIONS = [50, 100, 200, 500, 1000] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
 
 const selectClass =
-  'select-chevron w-full appearance-none rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm font-semibold text-primary-900 ' +
-  'hover:bg-primary-100 hover:border-primary-300 focus:bg-white focus:border-secondary-500 focus:outline-none focus:ring-4 focus:ring-secondary-500/25 transition-colors cursor-pointer';
+  'select-chevron w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-primary-900 ' +
+  'hover:border-primary-300 focus:bg-white focus:border-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-600/15 transition-colors cursor-pointer';
 
-/** Active filters get a gold tint so the current selection stands out. */
-const activeSelectClass = 'border-secondary-500 bg-secondary-50 hover:bg-secondary-100';
+/** Active filters are tinted so the current selection stands out. */
+const activeSelectClass = 'border-primary-600 bg-primary-50';
 
 const toNumber = (value: string | null) => (value === null || value === '' ? undefined : Number(value));
 
-export function Properties() {
+interface PropertyBrowserProps {
+  /** Canonical path of the page. */
+  basePath: string;
+  /** Locks the search on renting (the filter is then hidden). */
+  rentOnly?: boolean;
+  hero: { title: string; highlight: string; subtitle: string; crumb: string };
+  seo: { title: string; description: string };
+  intro?: ReactNode;
+}
+
+/** One search experience for buying, renting and short stays. */
+export function PropertyBrowser({ basePath, rentOnly = false, hero, seo, intro }: PropertyBrowserProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  // Local text state keeps typing smooth; the URL is updated with the debounced value
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
-  const debouncedSearch = useDebounce(search, 400);
 
   const propertyType = (searchParams.get('property_type') ?? '') as PropertyType | '';
-  const listingType = (searchParams.get('listing_type') ?? '') as ListingType | '';
+  const listingType = (rentOnly ? 'rent' : searchParams.get('listing_type') ?? '') as ListingType | '';
+  const currency = searchParams.get('currency') === 'USD' ? 'USD' : 'HTG';
+  const priceRanges = priceRangesFor(listingType);
+  const sort = SORT_OPTIONS.find((o) => o.value === searchParams.get('sort')) ?? SORT_OPTIONS[0];
   const cityId = searchParams.get('city_id') ?? '';
   const minPrice = toNumber(searchParams.get('min_price'));
   const maxPrice = toNumber(searchParams.get('max_price'));
@@ -49,7 +60,7 @@ export function Properties() {
   const bathrooms = toNumber(searchParams.get('bathrooms'));
   const minArea = toNumber(searchParams.get('min_area'));
   const availableNow = searchParams.get('availability') === 'now';
-  const budgetIndex = PRICE_RANGES.findIndex((r) => r.min === minPrice && r.max === maxPrice);
+  const budgetIndex = priceRanges.findIndex((r) => r.currency === currency && r.min === minPrice && r.max === maxPrice);
 
   /** Applies filter changes to the URL; any filter change resets pagination. */
   const updateFilters = (changes: Partial<Record<FilterKey, string | number | undefined>>) => {
@@ -64,18 +75,22 @@ export function Properties() {
     }, { replace: true });
   };
 
-  // Push the debounced search text into the URL (resets pagination when it changes)
+  // Typing is debounced from the input itself; the URL stays the single source of truth,
+  // so header links and the back button never fight with a pending search.
+  const urlQuery = searchParams.get('q') ?? '';
+  const searchTimer = useRef<number | undefined>(undefined);
+  const applyFilters = useRef(updateFilters);
+  useEffect(() => { applyFilters.current = updateFilters; });
   useEffect(() => {
-    const query = debouncedSearch.trim();
-    setSearchParams((prev) => {
-      if (query === (prev.get('q') ?? '')) return prev;
-      const next = new URLSearchParams(prev);
-      next.delete('page');
-      if (query) next.set('q', query);
-      else next.delete('q');
-      return next;
-    }, { replace: true });
-  }, [debouncedSearch, setSearchParams]);
+    window.clearTimeout(searchTimer.current);
+    setSearch((current) => (current.trim() === urlQuery ? current : urlQuery));
+  }, [urlQuery]);
+  useEffect(() => () => window.clearTimeout(searchTimer.current), []);
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    window.clearTimeout(searchTimer.current);
+    searchTimer.current = window.setTimeout(() => applyFilters.current({ q: value.trim() }), 400);
+  };
 
   const { data: cities } = useCities();
   const { data: neighborhoods } = useNeighborhoods(cityId);
@@ -86,30 +101,48 @@ export function Properties() {
     city_id: cityId || undefined,
     min_price: minPrice,
     max_price: maxPrice,
+    price_currency: currency,
     neighborhood_id: neighborhoodId || undefined,
     bedrooms,
     bathrooms,
     min_area: minArea,
     availability: availableNow ? 'now' : undefined,
+    sort_by: sort.sort_by,
+    sort_order: sort.sort_order,
     page,
     per_page: 12,
   });
 
   const setBudget = (value: string) => {
-    const range = value === '' ? undefined : PRICE_RANGES[Number(value)];
-    updateFilters({ min_price: range?.min, max_price: range?.max });
+    const range = value === '' ? undefined : priceRanges[Number(value)];
+    updateFilters({ min_price: range?.min, max_price: range?.max, currency: range?.currency === 'USD' ? 'USD' : undefined });
   };
 
   // Filter combinations are near-duplicates of /annonces: crawlable links, not indexed.
   const isFilteredDuplicate = Array.from(searchParams.keys()).some((k) => k !== 'page');
   const advancedCount = [neighborhoodId, bedrooms, bathrooms, minArea, availableNow].filter(Boolean).length;
-  const activeFilterCount = [propertyType, listingType, cityId, minPrice !== undefined].filter(Boolean).length + advancedCount;
+  const activeFilterCount = [propertyType, !rentOnly && listingType, cityId, minPrice !== undefined].filter(Boolean).length + advancedCount;
   const count = data?.count ?? 0;
 
   const resetFilters = () => {
+    window.clearTimeout(searchTimer.current);
     setSearch('');
     setSearchParams({}, { replace: true });
   };
+
+  // Removable chips: every active criterion stays visible above the results.
+  const chips: { label: string; clear: Partial<Record<FilterKey, undefined>> }[] = [
+    ...(searchParams.get('q') ? [{ label: `« ${searchParams.get('q')} »`, clear: { q: undefined } }] : []),
+    ...(propertyType ? [{ label: getPropertyTypeLabel(propertyType), clear: { property_type: undefined } }] : []),
+    ...(!rentOnly && listingType ? [{ label: getListingTypeLabel(listingType), clear: { listing_type: undefined, min_price: undefined, max_price: undefined, currency: undefined } }] : []),
+    ...(cityId ? [{ label: cities?.find((c) => c.id === cityId)?.name ?? 'Ville', clear: { city_id: undefined, neighborhood_id: undefined } }] : []),
+    ...(neighborhoodId ? [{ label: neighborhoods?.find((n) => n.id === neighborhoodId)?.name ?? 'Quartier', clear: { neighborhood_id: undefined } }] : []),
+    ...(minPrice !== undefined || maxPrice !== undefined ? [{ label: priceRanges[budgetIndex]?.label ?? 'Budget', clear: { min_price: undefined, max_price: undefined, currency: undefined } }] : []),
+    ...(bedrooms ? [{ label: `${bedrooms}+ chambres`, clear: { bedrooms: undefined } }] : []),
+    ...(bathrooms ? [{ label: `${bathrooms}+ salles de bain`, clear: { bathrooms: undefined } }] : []),
+    ...(minArea ? [{ label: `${minArea} m² et +`, clear: { min_area: undefined } }] : []),
+    ...(availableNow ? [{ label: 'Disponible maintenant', clear: { availability: undefined } }] : []),
+  ];
 
   const filterFields = (
     <>
@@ -119,12 +152,14 @@ export function Properties() {
           {PROPERTY_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
       </label>
-      <label className="block">
-        <select value={listingType} onChange={(e) => updateFilters({ listing_type: e.target.value })} className={cn(selectClass, listingType && activeSelectClass)} aria-label="Type d'annonce">
-          <option value="">Vente et location</option>
-          {LISTING_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-        </select>
-      </label>
+      {!rentOnly && (
+        <label className="block">
+          <select value={listingType} onChange={(e) => updateFilters({ listing_type: e.target.value, min_price: undefined, max_price: undefined, currency: undefined })} className={cn(selectClass, listingType && activeSelectClass)} aria-label="Type d'annonce">
+            <option value="">Vente et location</option>
+            {LISTING_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </label>
+      )}
       <label className="block">
         <select value={cityId} onChange={(e) => updateFilters({ city_id: e.target.value, neighborhood_id: undefined })} className={cn(selectClass, cityId && activeSelectClass)} aria-label="Ville">
           <option value="">Toutes les villes</option>
@@ -134,7 +169,11 @@ export function Properties() {
       <label className="block">
         <select value={budgetIndex === -1 ? '' : String(budgetIndex)} onChange={(e) => setBudget(e.target.value)} className={cn(selectClass, budgetIndex !== -1 && activeSelectClass)} aria-label="Budget">
           <option value="">Tous les budgets</option>
-          {PRICE_RANGES.map((r, i) => <option key={r.label} value={i}>{r.label}</option>)}
+          {(['HTG', 'USD'] as const).map((c) => (
+            <optgroup key={c} label={c === 'HTG' ? 'Biens affichés en gourdes' : 'Biens affichés en dollars US'}>
+              {priceRanges.map((r, i) => r.currency === c && <option key={r.label} value={i}>{r.label}</option>)}
+            </optgroup>
+          ))}
         </select>
       </label>
     </>
@@ -178,39 +217,36 @@ export function Properties() {
   return (
     <>
       <Head
-        title={page > 1 ? `Annonces immobilières — page ${page}` : 'Annonces immobilières en Haïti'}
-        description="Maisons, appartements, terrains et locaux commerciaux à vendre ou à louer aux Gonaïves et partout en Haïti."
-        url={page > 1 ? `/annonces?page=${page}` : '/annonces'}
+        title={page > 1 ? `${seo.title} — page ${page}` : seo.title}
+        description={seo.description}
+        url={page > 1 ? `${basePath}?page=${page}` : basePath}
         noindex={isFilteredDuplicate}
       />
       <div className="bg-gray-50 min-h-screen">
         <PageHero
-          eyebrow="Annonces"
-          icon={Building2}
-          title="Trouvez votre"
-          highlight="prochain bien"
-          subtitle="Maisons, appartements, terrains et locaux aux Gonaïves et en Haïti. Consultation 100 % gratuite."
-          breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Annonces' }]}
+          title={hero.title}
+          highlight={hero.highlight}
+          subtitle={hero.subtitle}
+          breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: hero.crumb }]}
           overlap
-          size="sm"
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative -mt-12 pb-16">
           {/* Filter bar */}
-          <div className="sticky top-[72px] z-30 rounded-2xl bg-white p-3 shadow-card-hover ring-1 ring-gray-100">
+          <div className="sticky top-[68px] lg:top-[76px] z-30 rounded-2xl bg-white p-3 shadow-card-hover ring-1 ring-gray-100">
             <div className="flex gap-3">
               <div className="relative flex-1 lg:flex-[1.4]">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-gray-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-gray-500" />
                 <input
                   type="search"
                   placeholder="Quartier, titre, mot-clé…"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => handleSearch(e.target.value)}
                   aria-label="Rechercher une annonce"
-                  className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-3 text-sm text-primary-900 placeholder:text-gray-400 focus:border-secondary-500 focus:outline-none focus:ring-4 focus:ring-secondary-500/20"
+                  className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-3 text-sm text-primary-900 placeholder:text-gray-500 focus:border-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-600/15"
                 />
               </div>
-              <div className="hidden lg:grid lg:flex-[3] grid-cols-4 gap-3">{filterFields}</div>
+              <div className={cn('hidden lg:grid lg:flex-[3] gap-3', rentOnly ? 'grid-cols-3' : 'grid-cols-4')}>{filterFields}</div>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
@@ -235,21 +271,39 @@ export function Properties() {
             </div>
           </div>
 
-          <div className="mt-6 mb-5 flex items-center justify-between gap-4">
+          {intro}
+
+          <div className="mt-6 flex items-center justify-between gap-4">
             <p className="text-sm text-gray-600" aria-live="polite">
               {isLoading ? 'Recherche en cours…' : (
-                <><span className="font-semibold text-primary-900">{count}</span> annonce{count > 1 ? 's' : ''} trouvée{count > 1 ? 's' : ''}</>
+                <><span className="font-display text-lg font-bold text-primary-900">{count}</span> annonce{count > 1 ? 's' : ''}</>
               )}
             </p>
-            {(activeFilterCount > 0 || searchParams.get('q')) && (
-              <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-700 hover:text-primary-900 min-h-[44px]">
-                <X className="h-4 w-4" />
-                Effacer les filtres
-              </button>
-            )}
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="hidden sm:inline">Trier par</span>
+              <select aria-label="Trier les annonces" value={sort.value} onChange={(e) => updateFilters({ sort: e.target.value === 'recent' ? undefined : e.target.value })}
+                className="select-chevron min-h-[44px] appearance-none rounded-full border border-gray-200 bg-white pl-4 text-sm font-semibold text-primary-900">
+                {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {chips.length > 0 && (
+            <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label="Critères actifs">
+              {chips.map((chip) => (
+                <li key={chip.label}>
+                  <button type="button" onClick={() => { if ('q' in chip.clear) setSearch(''); updateFilters(chip.clear); }}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-primary-100 pl-3 pr-2 text-sm font-semibold text-primary-800 hover:bg-primary-200">
+                    {chip.label}<X className="h-4 w-4" aria-hidden="true" /><span className="sr-only">, retirer ce critère</span>
+                  </button>
+                </li>
+              ))}
+              <li><button type="button" onClick={resetFilters} className="min-h-[36px] px-2 text-sm font-semibold text-primary-700 underline underline-offset-4">Tout effacer</button></li>
+            </ul>
+          )}
+
+          <h2 className="sr-only">Résultats</h2>
+          <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" aria-busy={isLoading}>
             {isLoading ? (
               Array.from({ length: 6 }).map((_, i) => <PropertyCardSkeleton key={i} />)
             ) : data?.data && data.data.length > 0 ? (
@@ -309,5 +363,23 @@ export function Properties() {
         </div>
       </div>
     </>
+  );
+}
+
+export function Properties() {
+  const [params] = useSearchParams();
+  const buying = params.get('listing_type') === 'sale';
+  return (
+    <PropertyBrowser
+      basePath="/annonces"
+      hero={{
+        title: buying ? 'Achetez votre' : 'Trouvez votre', highlight: 'prochain bien', crumb: 'Annonces',
+        subtitle: 'Maisons, appartements, terrains et locaux aux Gonaïves et en Haïti.',
+      }}
+      seo={{
+        title: 'Annonces immobilières en Haïti',
+        description: 'Maisons, appartements, terrains et locaux commerciaux à vendre ou à louer aux Gonaïves et partout en Haïti.',
+      }}
+    />
   );
 }

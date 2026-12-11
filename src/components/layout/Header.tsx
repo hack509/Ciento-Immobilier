@@ -1,8 +1,30 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Heart, Home, Building2, Phone, ChevronDown, User, Plus, KeyRound, Sun, Briefcase, Building } from 'lucide-react';
+import { Heart, Home, Building2, Phone, ChevronDown, User, Plus, KeyRound, Sun, Briefcase, Building, Tag, BadgeDollarSign } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
+
+interface HeaderLink {
+  to: string;
+  label: string;
+  desc?: string;
+  icon: typeof Home;
+}
+
+function DesktopLink({ link, active }: { link: HeaderLink; active: boolean }) {
+  return (
+    <Link
+      to={link.to}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex min-h-[44px] items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors',
+        active ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-100 hover:text-primary-900'
+      )}
+    >
+      {link.label}
+    </Link>
+  );
+}
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -13,21 +35,30 @@ export function Header() {
   const location = useLocation();
   const { profile, isAuthenticated, signOut } = useAuth();
 
-  const navLinks = [
-    { to: '/', label: 'Accueil', icon: Home },
-    { to: '/annonces', label: 'Acheter', icon: Building2 },
+  const mainLinks: HeaderLink[] = [
+    { to: '/annonces?listing_type=sale', label: 'Acheter', icon: Building2 },
     { to: '/louer', label: 'Louer', icon: KeyRound },
-    { to: '/vendre', label: 'Vendre', icon: Building2 },
     { to: '/airbnb', label: 'Courte durée', icon: Sun },
-    { to: '/agents', label: 'Agents', icon: User },
-    // New sections: shown on wide desktops and in the mobile menu (keeps the lg bar uncluttered).
-    { to: '/agences', label: 'Agences', icon: Building, wideOnly: true },
-    { to: '/services', label: 'Services', icon: Briefcase, wideOnly: true },
+    { to: '/vendre', label: 'Vendre', icon: Tag },
+  ];
+  const proLinks: HeaderLink[] = [
+    { to: '/agences', label: 'Agences', desc: 'L’annuaire des agences vérifiées', icon: Building },
+    { to: '/agents', label: 'Agents', desc: 'Les professionnels près de chez vous', icon: User },
+    { to: '/services', label: 'Services', desc: 'Estimation, gestion, accompagnement', icon: Briefcase },
+    { to: '/tarifs', label: 'Tarifs professionnels', desc: 'Formules et mise en avant', icon: BadgeDollarSign },
+  ];
+  const navLinks: HeaderLink[] = [
+    { to: '/', label: 'Accueil', icon: Home },
+    ...mainLinks,
+    ...proLinks,
     { to: '/contact', label: 'Contact', icon: Phone },
   ];
 
-  const isActive = (path: string) =>
-    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
+  const isActive = (to: string) => {
+    const [path, query] = to.split('?');
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path) && (!query || location.search.includes(query));
+  };
 
   const closeMenu = useCallback(() => {
     setMobileMenuOpen(false);
@@ -124,46 +155,52 @@ export function Header() {
               <span className="text-primary-800 font-bold text-lg leading-tight block">
                 Ciento
               </span>
-              <span className="text-secondary-700 font-semibold text-[11px] leading-tight block -mt-0.5">
+              <span className="text-secondary-700 font-semibold text-[11px] leading-tight block -mt-0.5 uppercase tracking-wider">
                 Immobilier
               </span>
             </div>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Navigation principale">
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
+          <nav className="hidden xl:flex items-center gap-0.5" aria-label="Navigation principale">
+            {mainLinks.map((link) => <DesktopLink key={link.to} link={link} active={isActive(link.to)} />)}
+            <div className="group relative">
+              <button
+                type="button"
+                aria-haspopup="true"
                 className={cn(
-                  'relative px-2.5 xl:px-3 py-2.5 text-sm font-medium transition-colors min-h-[44px] items-center',
-                  'wideOnly' in link && link.wideOnly ? 'hidden xl:flex' : 'flex',
-                  'after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-secondary-500 after:transition-transform after:origin-left',
-                  isActive(link.to)
-                    ? 'text-primary-900 after:scale-x-100'
-                    : 'text-gray-600 hover:text-primary-900 after:scale-x-0 hover:after:scale-x-100'
+                  'flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors',
+                  proLinks.some((l) => isActive(l.to)) ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-100 hover:text-primary-900'
                 )}
-                aria-current={isActive(link.to) ? 'page' : undefined}
               >
-                {link.label}
-              </Link>
-            ))}
+                Professionnels
+                <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" />
+              </button>
+              {/* Opens on hover and on keyboard focus */}
+              <div className="invisible absolute left-1/2 top-full z-50 w-80 -translate-x-1/2 pt-2 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <ul className="rounded-2xl border border-gray-100 bg-white p-2 shadow-float">
+                  {proLinks.map(({ to, label, desc, icon: Icon }) => (
+                    <li key={to}>
+                      <Link to={to} aria-current={isActive(to) ? 'page' : undefined} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-primary-50">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700"><Icon className="h-5 w-5" /></span>
+                        <span>
+                          <span className="block text-sm font-semibold text-primary-900">{label}</span>
+                          <span className="block text-xs text-gray-500">{desc}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <DesktopLink link={{ to: '/contact', label: 'Contact', icon: Phone }} active={isActive('/contact')} />
           </nav>
 
           {/* Right Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
             <Link
-              to="/annonces"
-              className="p-2.5 rounded-lg text-gray-500 hover:text-primary-700 hover:bg-gray-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-              title="Rechercher"
-              aria-label="Rechercher"
-            >
-              <Search className="w-5 h-5" />
-            </Link>
-            <Link
               to="/dashboard/favoris"
-              className="p-2.5 rounded-lg text-gray-500 hover:text-primary-700 hover:bg-gray-100 transition-colors hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center"
+              className="p-2.5 rounded-lg text-gray-500 hover:text-primary-700 hover:bg-gray-100 transition-colors hidden xl:flex min-h-[44px] min-w-[44px] items-center justify-center"
               title="Favoris"
               aria-label="Favoris"
             >
@@ -200,7 +237,7 @@ export function Header() {
                       <div className="text-xs text-gray-500">{profile?.email}</div>
                     </div>
                     <Link to="/dashboard" onClick={() => setProfileOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 min-h-[44px]" role="menuitem">
-                      Dashboard
+                      Tableau de bord
                     </Link>
                     <Link to="/dashboard/annonces" onClick={() => setProfileOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 min-h-[44px]" role="menuitem">
                       Mes annonces
@@ -216,7 +253,7 @@ export function Header() {
                     <hr className="my-1 border-gray-100" />
                     <button
                       onClick={() => { setProfileOpen(false); signOut(); }}
-                      className="block w-full text-left px-4 py-2 text-sm text-danger-500 hover:bg-gray-50 min-h-[44px]"
+                      className="block w-full text-left px-4 py-2 text-sm text-danger-600 hover:bg-gray-50 min-h-[44px]"
                       role="menuitem"
                     >
                       Déconnexion
@@ -227,7 +264,7 @@ export function Header() {
             ) : (
               <Link
                 to="/auth/connexion"
-                className="hidden sm:flex px-3 sm:px-4 py-2 text-sm font-medium text-primary-800 hover:text-primary-900 transition-colors min-h-[44px] items-center gap-2"
+                className="flex whitespace-nowrap px-2 sm:px-4 py-2 text-sm font-semibold text-primary-800 hover:text-primary-900 transition-colors min-h-[44px] items-center gap-2"
               >
                 <User className="w-4 h-4" />
                 Connexion
@@ -235,17 +272,17 @@ export function Header() {
             )}
             <Link
               to="/dashboard/annonces/nouvelle"
-              className="hidden md:flex px-4 py-2 bg-secondary-500 text-primary-900 text-sm font-semibold rounded-xl hover:bg-secondary-400 transition-colors shadow-sm min-h-[44px] items-center gap-1.5"
+              className="hidden md:flex whitespace-nowrap px-4 py-2 bg-secondary-500 text-primary-900 text-sm font-semibold rounded-full hover:bg-secondary-400 transition-colors shadow-sm min-h-[44px] items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
-              Publier une annonce
+              Publier
             </Link>
 
             {/* Mobile Menu Button — Animated Hamburger */}
             <button
               ref={menuToggleRef}
               onClick={toggleMenu}
-              className="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="xl:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
               aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
@@ -282,7 +319,7 @@ export function Header() {
       {/* Mobile Menu Overlay */}
       <div
         className={cn(
-          'lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300',
+          'xl:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300',
           mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
         onClick={closeMenu}
@@ -296,9 +333,10 @@ export function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation mobile"
+        inert={!mobileMenuOpen}
         className={cn(
-          'lg:hidden fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white shadow-2xl transition-transform duration-300 ease-out flex flex-col',
-          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          'xl:hidden fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white transition-transform duration-300 ease-out flex flex-col',
+          mobileMenuOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full'
         )}
       >
         {/* Drawer Header */}
@@ -347,14 +385,14 @@ export function Header() {
         {/* Dashboard Quick Links (authenticated) */}
         {isAuthenticated && (
           <div className="px-4 pt-3 pb-1 border-b border-gray-100 shrink-0">
-            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Mon compte</div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Mon compte</div>
             <div className="space-y-0.5">
               <Link
                 to="/dashboard"
                 onClick={closeMenu}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-primary-700 transition-colors min-h-[44px]"
               >
-                Dashboard
+                Tableau de bord
               </Link>
               <Link
                 to="/dashboard/annonces"
@@ -385,7 +423,7 @@ export function Header() {
 
         {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto px-4 py-4">
-          <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+          <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
             {isAuthenticated ? 'Navigation' : 'Menu'}
           </div>
           <div className="space-y-0.5">
@@ -437,7 +475,7 @@ export function Header() {
           <div className="px-4 py-4 border-t border-gray-100 shrink-0">
             <button
               onClick={() => { closeMenu(); signOut(); }}
-              className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-danger-500 hover:bg-danger-50 rounded-lg transition-colors min-h-[44px]"
+              className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-medium text-danger-600 hover:bg-danger-50 rounded-lg transition-colors min-h-[44px]"
             >
               Déconnexion
             </button>

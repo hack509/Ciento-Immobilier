@@ -1,4 +1,4 @@
-import { Shield, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import { PageHero } from '@/components/ui/PageHero';
 import { Head } from '@/components/seo/Head';
 import { CONTACT_EMAIL, CONTACT_PHONES } from '@/lib/constants';
@@ -8,13 +8,11 @@ export function Privacy() {
     <div className="bg-gray-50 min-h-screen">
       <Head title="Politique de Confidentialité" url="/confidentialite" />
       <PageHero
-        eyebrow="Informations légales"
-        icon={Shield}
+        tone="light"
         title="Politique de"
         highlight="confidentialité"
         subtitle="Dernière mise à jour : Juillet 2026"
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Confidentialité' }]}
-        size="sm"
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

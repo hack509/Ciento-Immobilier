@@ -40,7 +40,7 @@ export function InquiryForm({ propertyId, propertyTitle }: { propertyId: string;
     );
   }
 
-  const field = 'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20';
+  const field = 'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/15';
   return (
     <form onSubmit={onSubmit} className="space-y-3" noValidate>
       <input aria-label="Nom complet" placeholder="Nom complet" autoComplete="name" value={form.fullName} onChange={set('fullName')} maxLength={120} className={field} />
@@ -53,7 +53,7 @@ export function InquiryForm({ propertyId, propertyTitle }: { propertyId: string;
       <Button type="submit" className="w-full" icon={<Send className="h-4 w-4" />} isLoading={submit.isPending}>
         Envoyer ma demande
       </Button>
-      <p className="text-[11px] leading-snug text-gray-400">
+      <p className="text-[11px] leading-snug text-gray-500">
         Vos coordonnées sont transmises uniquement à l’annonceur de ce bien.
       </p>
     </form>

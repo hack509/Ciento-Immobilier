@@ -49,7 +49,14 @@ class PropertiesService {
     if (filters.city_id) query = query.eq('city_id', filters.city_id);
     if (filters.neighborhood_id) query = query.eq('neighborhood_id', filters.neighborhood_id);
     if (filters.property_type) query = query.eq('property_type', filters.property_type);
-    if (filters.listing_type) query = query.eq('listing_type', filters.listing_type);
+    // "Vente ou location" listings belong to both searches.
+    if (filters.listing_type === 'sale' || filters.listing_type === 'rent') {
+      query = query.in('listing_type', [filters.listing_type, 'sale_or_rent']);
+    } else if (filters.listing_type) {
+      query = query.eq('listing_type', filters.listing_type);
+    }
+    // Bounds only make sense within one currency.
+    if (filters.min_price !== undefined || filters.max_price !== undefined) query = query.eq('price_currency', filters.price_currency ?? 'HTG');
     if (filters.min_price) query = query.gte('price', filters.min_price);
     if (filters.max_price) query = query.lte('price', filters.max_price);
     if (filters.bedrooms) query = query.gte('bedrooms', filters.bedrooms);
@@ -321,6 +328,19 @@ class PropertiesService {
 
     if (error) throw error;
     return (data || []) as Amenity[];
+  }
+
+  async reportListing(reporterId: string, propertyId: string, reason: string, description: string): Promise<void> {
+    const { error } = await supabase.from('reports').insert({
+      reporter_id: reporterId, target_type: 'property', target_id: propertyId, reason, description: description || null,
+    });
+    if (error) throw error;
+  }
+
+  async getPropertyAmenityIds(propertyId: string): Promise<string[]> {
+    const { data, error } = await supabase.from('property_amenities').select('amenity_id').eq('property_id', propertyId);
+    if (error) throw error;
+    return (data || []).map((row) => row.amenity_id as string);
   }
 
   async setPropertyAmenities(propertyId: string, amenityIds: string[]): Promise<void> {

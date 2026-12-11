@@ -109,7 +109,7 @@ function MessageDetail({ message, onBack }: { message: ContactMessage; onBack: (
 
       <div className="flex flex-wrap gap-2">
         <a href={buildReplyMailto(message)} className="inline-flex">
-          <Button type="button" icon={<Mail className="h-4 w-4" />}>Répondre (messagerie)</Button>
+          <Button as="span" icon={<Mail className="h-4 w-4" />}>Répondre (messagerie)</Button>
         </a>
         {provider.data?.configured && (
           <Button type="button" variant="secondary" icon={<Send className="h-4 w-4" />} onClick={() => setReplyOpen((v) => !v)}>Répondre depuis la plateforme</Button>
@@ -254,7 +254,7 @@ export function AdminInbox() {
         <FilterTabs label="Filtrer les messages" value={filter} onChange={(v) => { setFilter(v); setPage(1); }} options={tabs} />
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
             <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Rechercher par nom, e-mail ou objet"
               aria-label="Rechercher" className="w-full rounded-xl border border-gray-300 py-2.5 pl-9 pr-3 text-sm" />
           </label>
@@ -283,7 +283,7 @@ export function AdminInbox() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-2">
                           <span className={cn('truncate text-sm', m.read_at ? 'text-gray-700' : 'font-bold text-primary-900')}>{m.full_name}</span>
-                          <span className="shrink-0 text-[11px] text-gray-400">{formatRelativeTime(m.created_at)}</span>
+                          <span className="shrink-0 text-[11px] text-gray-500">{formatRelativeTime(m.created_at)}</span>
                         </span>
                         <span className="block truncate text-sm text-gray-600">{m.subject}</span>
                         <span className="mt-1 flex gap-1.5 text-[11px]">

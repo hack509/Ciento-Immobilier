@@ -16,7 +16,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 }
 
 const tones = {
-  navy: 'bg-primary-800 text-secondary-400',
+  navy: 'bg-primary-700 text-white',
   gold: 'bg-secondary-500 text-primary-900',
   light: 'bg-primary-50 text-primary-700',
   warning: 'bg-warning-100 text-warning-700',
@@ -38,11 +38,11 @@ export function StatCard({ icon: Icon, label, value, tone = 'light', to, hint }:
       <span className={cn('flex h-11 w-11 items-center justify-center rounded-xl', tones[tone])}>
         <Icon className="h-5 w-5" />
       </span>
-      <div className="mt-4 font-display text-3xl font-bold text-primary-900">
-        {value === undefined ? <span className="inline-block h-8 w-12 animate-pulse rounded bg-gray-100" /> : value}
+      <div className="mt-4 font-display text-2xl font-bold tabular-nums text-primary-900 sm:text-3xl">
+        {value === undefined ? <span className="inline-block h-8 w-12 animate-pulse rounded bg-gray-100" /> : value.toLocaleString('fr-FR')}
       </div>
       <div className="mt-1 text-sm font-medium text-gray-600">{label}</div>
-      {hint && <div className="mt-0.5 text-xs text-gray-400">{hint}</div>}
+      {hint && <div className="mt-0.5 text-xs text-gray-500">{hint}</div>}
     </>
   );
   const className = 'block rounded-2xl border border-gray-100 bg-white p-5 shadow-card';

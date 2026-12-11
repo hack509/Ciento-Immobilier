@@ -27,8 +27,8 @@ export function AgencyTeam() {
 
   if (loadingAgency) return <LoadingSpinner className="py-24" />;
   if (!membership) {
-    return <EmptyState icon={<Users className="h-7 w-7" />} title="Aucune agence" description="Créez votre agence pour inviter des agents."
-      action={<Link to="/dashboard/agence"><Button>Créer mon agence</Button></Link>} />;
+    return <><PageHeader title="Équipe" /><EmptyState icon={<Users className="h-7 w-7" />} title="Aucune agence" description="Créez votre agence pour inviter des agents."
+      action={<Link to="/dashboard/agence"><Button as="span">Créer mon agence</Button></Link>} /></>;
   }
   if (!membership.canManageTeam) {
     return <Panel><p className="p-6 text-sm text-gray-600">Seuls le titulaire et les gestionnaires peuvent gérer l’équipe.</p></Panel>;
@@ -44,7 +44,7 @@ export function AgencyTeam() {
       <PageHeader
         title="Équipe & agents"
         subtitle={seatsLeft === null ? 'Membres illimités avec votre formule.' : `${seatsLeft} place(s) disponible(s) avec votre formule.`}
-        actions={<Link to="/dashboard/abonnement?espace=agence"><Button variant="outline">Augmenter les places</Button></Link>}
+        actions={<Link to="/dashboard/abonnement?espace=agence"><Button as="span" variant="outline">Augmenter les places</Button></Link>}
       />
 
       <Panel title="Ajouter un membre">
@@ -66,7 +66,7 @@ export function AgencyTeam() {
 
       <Panel title="Membres" className="mt-6">
         {isLoading ? <LoadingSpinner className="py-12" /> : (members || []).length === 0 ? (
-          <p className="p-6 text-center text-sm text-gray-400">Aucun membre pour le moment.</p>
+          <p className="p-6 text-center text-sm text-gray-500">Aucun membre pour le moment.</p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {(members || []).map((m) => (
@@ -74,7 +74,7 @@ export function AgencyTeam() {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-primary-900">{m.profile?.first_name} {m.profile?.last_name}
                     <span className="ml-2 rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700">{m.member_role === 'manager' ? 'Gestionnaire' : 'Agent'}</span>
-                    {!m.is_active && <span className="ml-2 text-xs text-gray-400">(désactivé)</span>}
+                    {!m.is_active && <span className="ml-2 text-xs text-gray-500">(désactivé)</span>}
                   </p>
                   <p className="truncate text-xs text-gray-500">{m.profile?.email}{m.title ? ` · ${m.title}` : ''}</p>
                 </div>

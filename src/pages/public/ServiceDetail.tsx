@@ -37,7 +37,7 @@ export function ServiceDetail() {
       <div className="py-32 text-center">
         <Head title="Service introuvable" noindex />
         <h1 className="text-2xl font-bold text-primary-900">Service introuvable</h1>
-        <Link to="/services" className="mt-6 inline-block"><Button>Voir tous les services</Button></Link>
+        <Link to="/services" className="mt-6 inline-block"><Button as="span">Voir tous les services</Button></Link>
       </div>
     );
   }
@@ -61,14 +61,14 @@ export function ServiceDetail() {
     <>
       <Head title={service.name} description={service.short_description} url={`/services/${service.slug}`} />
       <PageHero
-        eyebrow="Service immobilier"
+        tone="light"
         title={service.name}
         subtitle={service.short_description}
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Services', to: '/services' }, { label: service.name }]}
         overlap
       />
       <div className="bg-gray-50 pb-20">
-        <div className="mx-auto -mt-12 grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-5 lg:px-8">
+        <div className="relative mx-auto -mt-12 grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-5 lg:px-8">
           <article className="rounded-3xl bg-white p-6 shadow-card lg:col-span-3 lg:p-10">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-blue text-brand-yellow">
               <ServiceIcon name={service.icon} className="h-7 w-7" />

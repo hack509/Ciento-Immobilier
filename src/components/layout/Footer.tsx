@@ -26,7 +26,7 @@ export function Footer() {
                 Restez informé des nouvelles annonces
               </h3>
               <p className="text-primary-200 text-sm">
-                Recevez les meilleures offres immobilier directement dans votre boîte mail.
+                Recevez les nouvelles annonces directement dans votre boîte mail.
               </p>
             </div>
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row w-full md:w-auto gap-2">
@@ -67,9 +67,9 @@ export function Footer() {
 
       {/* Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           {/* Brand */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
               <img src="/logo-320.webp" alt="Ciento-Immobilier" className="h-10 w-auto rounded-lg object-contain" />
               <div>
@@ -105,7 +105,7 @@ export function Footer() {
           {/* Quick Links */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary-400 mb-4">Navigation</h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-0.5">
               {[
                 { to: '/annonces', label: 'Toutes les annonces' },
                 { to: '/annonces?listing_type=sale', label: 'Acheter' },
@@ -119,7 +119,7 @@ export function Footer() {
                 { to: '/contact', label: 'Contact' },
               ].map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-primary-200 text-sm hover:text-secondary-400 transition-colors">
+                  <Link to={link.to} className="inline-flex min-h-[36px] items-center text-primary-200 text-sm hover:text-secondary-300 transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -130,7 +130,7 @@ export function Footer() {
           {/* Categories */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary-400 mb-4">Catégories</h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-0.5">
               {[
                 { to: '/annonces?property_type=house', label: 'Maisons' },
                 { to: '/annonces?property_type=apartment', label: 'Appartements' },
@@ -140,7 +140,7 @@ export function Footer() {
                 { to: '/annonces?property_type=villa', label: 'Villas' },
               ].map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-primary-200 text-sm hover:text-secondary-400 transition-colors">
+                  <Link to={link.to} className="inline-flex min-h-[36px] items-center text-primary-200 text-sm hover:text-secondary-300 transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -149,7 +149,7 @@ export function Footer() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary-400 mb-4">Contact</h3>
             <ul className="space-y-3">
               <li className="flex items-start gap-3 text-primary-300 text-sm">
@@ -160,7 +160,7 @@ export function Footer() {
                 <Phone className="w-4 h-4 mt-0.5 shrink-0 text-secondary-400" />
                 <div className="flex flex-col gap-1">
                   {CONTACT_PHONES.map((phone) => (
-                    <a key={phone.number} href={`tel:${phone.number}`} className="hover:text-secondary-400">
+                    <a key={phone.number} href={`tel:${phone.number}`} className="inline-flex min-h-[32px] items-center hover:text-secondary-300">
                       {phone.label}
                     </a>
                   ))}
@@ -168,7 +168,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3 text-primary-300 text-sm">
                 <Mail className="w-4 h-4 shrink-0 text-secondary-400" />
-                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-secondary-400">{CONTACT_EMAIL}</a>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-[32px] items-center hover:text-secondary-300">{CONTACT_EMAIL}</a>
               </li>
             </ul>
           </div>
@@ -179,13 +179,13 @@ export function Footer() {
             &copy; {new Date().getFullYear()} Ciento-Immobilier. Tous droits réservés.
           </p>
           <div className="flex gap-4">
-            <Link to="/faq" className="text-primary-300 text-xs hover:text-secondary-400 transition-colors">
+            <Link to="/faq" className="inline-flex min-h-[36px] items-center text-primary-300 text-xs hover:text-secondary-300 transition-colors">
               FAQ
             </Link>
-            <Link to="/conditions" className="text-primary-300 text-xs hover:text-secondary-400 transition-colors">
+            <Link to="/conditions" className="inline-flex min-h-[36px] items-center text-primary-300 text-xs hover:text-secondary-300 transition-colors">
               Conditions
             </Link>
-            <Link to="/confidentialite" className="text-primary-300 text-xs hover:text-secondary-400 transition-colors">
+            <Link to="/confidentialite" className="inline-flex min-h-[36px] items-center text-primary-300 text-xs hover:text-secondary-300 transition-colors">
               Confidentialité
             </Link>
           </div>

@@ -50,6 +50,12 @@ export function clampDescription(text: string, max = 160): string {
   return `${cut.slice(0, cut.lastIndexOf(' ') > 80 ? cut.lastIndexOf(' ') : cut.length)}…`;
 }
 
+/** "Les Gonaïves" → "aux Gonaïves", "Jacmel" → "à Jacmel". */
+export function cityWithPreposition(name: string): string {
+  const plural = name.match(/^(?:les\s+)?(gona[iï]ves|cayes)$/i);
+  return plural ? `aux ${plural[1]}` : `à ${name}`;
+}
+
 export interface PropertySeoInput {
   title: string;
   description?: string | null;
@@ -77,7 +83,7 @@ export function formatSeoPrice(price: number, currency: string): string {
 export function propertySeo(p: PropertySeoInput): { title: string; description: string } {
   const type = TYPE_LABELS[p.property_type] ?? 'Bien immobilier';
   const listing = LISTING_LABELS[p.listing_type] ?? '';
-  const city = p.city?.name ? (/^gona[iï]ves$/i.test(p.city.name) ? 'aux Gonaïves' : `à ${p.city.name}`) : 'en Haïti';
+  const city = p.city?.name ? cityWithPreposition(p.city.name) : 'en Haïti';
   const where = p.neighborhood?.name ? `${city} (${p.neighborhood.name})` : city;
   const area = p.building_area || p.land_area;
   const facts = [

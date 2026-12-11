@@ -12,7 +12,6 @@ export function formatPrice(price: number, currency: string = 'HTG'): string {
   }).format(price);
 
   if (currency === 'HTG') return `${formatted} HTG`;
-  if (currency === 'USD') return `$${new Intl.NumberFormat('en-US').format(price)}`;
   return `${formatted} ${currency}`;
 }
 
@@ -84,7 +83,7 @@ export function getStatusColor(status: string): 'success' | 'warning' | 'primary
 export function getStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     draft: 'Brouillon',
-    pending: 'En attente de validation',
+    pending: 'En attente',
     active: 'En ligne',
     sold: 'Vendu',
     rented: 'Loué',

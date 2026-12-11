@@ -57,7 +57,7 @@ export function AdminAds() {
       <Panel>
         {isLoading ? <LoadingSpinner className="py-16" /> : (
           <DataTable headers={['Campagne', 'Emplacement', 'Période', 'Impressions', 'Clics', 'CTR', 'État', '']}
-            empty={(campaigns || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune campagne.</p> : null}>
+            empty={(campaigns || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune campagne.</p> : null}>
             {(campaigns || []).map((c) => (
               <tr key={c.id}>
                 <td className="px-5 py-3"><p className="font-medium text-primary-900">{c.title}</p><p className="text-xs text-gray-500">{c.advertiser_name} · {AD_SECTOR_LABELS[c.advertiser_sector]}</p></td>
@@ -100,7 +100,7 @@ export function AdminAds() {
               <span className="mb-1 block text-sm font-medium text-gray-700">Bannière</span>
               <label className="flex min-h-[7rem] cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 hover:border-secondary-500">
                 {uploading ? <LoadingSpinner size="sm" /> : draft.image_url ? <img src={draft.image_url} alt="" className="max-h-40 w-full object-contain" /> :
-                  <span className="flex items-center gap-2 text-sm text-gray-400"><ImagePlus className="h-5 w-5" />JPEG, PNG ou WebP · 2 Mo</span>}
+                  <span className="flex items-center gap-2 text-sm text-gray-500"><ImagePlus className="h-5 w-5" />JPEG, PNG ou WebP · 2 Mo</span>}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
               </label>
               {uploadError && <p className="mt-1 text-xs text-danger-600">{uploadError}</p>}

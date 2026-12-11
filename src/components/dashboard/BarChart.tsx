@@ -19,7 +19,7 @@ export function BarChart({ data, title, formatValue = (v) => v.toLocaleString('f
   const current = active !== null ? data[active] : null;
 
   if (data.length === 0) {
-    return <p className="py-10 text-center text-sm text-gray-400">Pas encore de données sur cette période.</p>;
+    return <p className="py-10 text-center text-sm text-gray-500">Pas encore de données sur cette période.</p>;
   }
 
   return (
@@ -50,7 +50,7 @@ export function BarChart({ data, title, formatValue = (v) => v.toLocaleString('f
           </button>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-gray-400">
+      <div className="mt-1 flex justify-between text-[11px] text-gray-500">
         <span>{data[0]?.label}</span>
         <span>{data[data.length - 1]?.label}</span>
       </div>

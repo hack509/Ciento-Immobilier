@@ -1,4 +1,4 @@
-import { FileText, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import { PageHero } from '@/components/ui/PageHero';
 import { Head } from '@/components/seo/Head';
 import { CONTACT_EMAIL, CONTACT_PHONES } from '@/lib/constants';
@@ -8,13 +8,11 @@ export function Terms() {
     <div className="bg-gray-50 min-h-screen">
       <Head title="Conditions d'Utilisation" url="/conditions" />
       <PageHero
-        eyebrow="Informations légales"
-        icon={FileText}
+        tone="light"
         title="Conditions"
         highlight="d’utilisation"
         subtitle="Dernière mise à jour : Juillet 2026"
         breadcrumbs={[{ label: 'Accueil', to: '/' }, { label: 'Conditions' }]}
-        size="sm"
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

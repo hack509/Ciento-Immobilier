@@ -35,7 +35,7 @@ function ModerationCard({ property, onReject }: { property: Property; onReject: 
           {image ? (
             <img src={image.url} alt={image.alt_text || property.title} className="h-full w-full object-cover" loading="lazy" />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-1 text-primary-300 sm:min-h-32">
+            <div className="flex h-full flex-col items-center justify-center gap-1 text-primary-600 sm:min-h-32">
               <ImageOff className="h-6 w-6" />
               <span className="text-xs">Aucune photo</span>
             </div>
@@ -48,7 +48,7 @@ function ModerationCard({ property, onReject }: { property: Property; onReject: 
         <div className="flex min-w-0 flex-1 flex-col p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-semibold text-primary-900">{property.title}</h3>
+              <h2 className="font-semibold text-primary-900">{property.title}</h2>
               <p className="mt-0.5 text-sm text-gray-500">
                 {getPropertyTypeLabel(property.property_type)} · {getListingTypeLabel(property.listing_type)}
                 {property.city?.name ? ` · ${property.city.name}` : ''}
@@ -123,7 +123,7 @@ function ModerationCard({ property, onReject }: { property: Property; onReject: 
                   {property.is_featured ? 'Retirer de la vedette' : 'Mettre en vedette'}
                 </Button>
                 <Link to={publicUrl} target="_blank" rel="noopener">
-                  <Button size="sm" variant="ghost" icon={<ExternalLink className="h-4 w-4" />}>Voir</Button>
+                  <Button as="span" size="sm" variant="ghost" icon={<ExternalLink className="h-4 w-4" />}>Voir</Button>
                 </Link>
               </>
             )}
@@ -201,14 +201,14 @@ export function AdminProperties() {
           }))}
         />
         <div className="relative lg:w-72">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher un titre…"
             aria-label="Rechercher une annonce par titre"
-            className="w-full rounded-xl border border-primary-200 bg-white py-2.5 pl-10 pr-4 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none focus:ring-4 focus:ring-secondary-500/25"
+            className="w-full rounded-xl border border-primary-200 bg-white py-2.5 pl-10 pr-4 text-sm text-primary-900 focus:border-primary-600 focus:outline-none focus:ring-4 focus:ring-primary-600/15"
           />
         </div>
       </div>

@@ -75,7 +75,7 @@ export function AdminOverview() {
             </ul>
             <div className="border-t border-gray-100 p-4">
               <Link to="/admin/annonces">
-                <Button className="w-full sm:w-auto" icon={<ClipboardCheck className="h-4 w-4" />}>
+                <Button as="span" className="w-full sm:w-auto" icon={<ClipboardCheck className="h-4 w-4" />}>
                   Modérer les annonces
                   <ArrowRight className="h-4 w-4" />
                 </Button>

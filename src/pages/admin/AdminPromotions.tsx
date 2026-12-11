@@ -64,7 +64,7 @@ export function AdminPromotions() {
       }>
         {promotions.isLoading ? <LoadingSpinner className="py-12" /> : (
           <DataTable headers={['Annonce', 'Type', 'Début', 'Fin', 'Statut', '']}
-            empty={(promotions.data || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune promotion.</p> : null}>
+            empty={(promotions.data || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune promotion.</p> : null}>
             {(promotions.data || []).map((p) => (
               <tr key={p.id}>
                 <td className="max-w-[16rem] truncate px-5 py-3">{p.property?.title}</td>

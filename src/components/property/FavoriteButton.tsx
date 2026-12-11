@@ -49,7 +49,7 @@ export function FavoriteButton({ propertyId }: { propertyId: string }) {
 
   return (
     <Button type="button" variant="ghost" className="w-full" onClick={onClick} aria-pressed={isFavorite}
-      icon={<Heart className={cn('h-4 w-4', isFavorite && 'fill-current text-danger-500')} />}>
+      icon={<Heart className={cn('h-4 w-4', isFavorite && 'fill-current text-danger-600')} />}>
       {isFavorite ? 'Favori' : 'Favoris'}
     </Button>
   );

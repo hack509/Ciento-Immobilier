@@ -6,7 +6,7 @@ import { inboxService } from '@/services/inbox.service';
 import { errorMessage } from '@/lib/monetization';
 
 const EMAIL_RE = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
-const field = 'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20';
+const field = 'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/15';
 
 /** Message to an agency (delivered to the agency and recorded in the admin inbox). */
 export function AgencyContactForm({ agencyId, agencyName }: { agencyId: string; agencyName: string }) {

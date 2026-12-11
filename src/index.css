@@ -1,34 +1,54 @@
 @import "tailwindcss";
 
-@theme {
-  /* Primary: Navy — one coherent scale (700–900 unchanged from v1) */
-  --color-primary-50: #F3F6FB;
-  --color-primary-100: #E4EAF4;
-  --color-primary-200: #CBD6E6;
-  --color-primary-300: #A9B9D3;
-  --color-primary-400: #7690B8;
-  --color-primary-500: #46659A;
-  --color-primary-600: #2C4A7A;
-  --color-primary-700: #1E3A5F;
-  --color-primary-800: #0F2440;
-  --color-primary-900: #0A1628;
+/* Self-hosted (SIL OFL): a third-party stylesheet used to block the first render. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/inter-latin.woff2') format('woff2');
+}
 
-  /* Secondary: Ciento gold — fills use navy text (9.8:1); 700+ for gold text on white */
-  --color-secondary-50: #FFFAEB;
-  --color-secondary-100: #FFF1C7;
-  --color-secondary-200: #FFE28F;
-  --color-secondary-300: #FFD45C;
-  --color-secondary-400: #FFC633;
-  --color-secondary-500: #F5B301;
-  --color-secondary-600: #DB9E00;
-  --color-secondary-700: #8A6300;
-  --color-secondary-800: #6B4C00;
-  --color-secondary-900: #4A3500;
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url('./assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+}
+
+@theme {
+  /* Primary: one scale built on the logo blue (700 = #1D3E91) */
+  --color-primary-50: #F2F5FC;
+  --color-primary-100: #E4EAF8;
+  --color-primary-200: #C8D4EF;
+  --color-primary-300: #A3B5E0;
+  --color-primary-400: #7089C8;
+  --color-primary-500: #4463B2;
+  --color-primary-600: #2B4DA0;
+  --color-primary-700: #1D3E91;
+  --color-primary-800: #172F70;
+  --color-primary-900: #0E1D48;
+
+  /* Secondary: one scale built on the logo yellow (500 = #F4D000). Fills take primary-900 text; 700+ for text on white */
+  --color-secondary-50: #FFFCE8;
+  --color-secondary-100: #FFF8C4;
+  --color-secondary-200: #FFF08A;
+  --color-secondary-300: #FCE54F;
+  --color-secondary-400: #F9DC22;
+  --color-secondary-500: #F4D000;
+  --color-secondary-600: #D6B600;
+  --color-secondary-700: #786500;
+  --color-secondary-800: #5C4E00;
+  --color-secondary-900: #403600;
 
   /* Official logo colours (brand charter) — used for heroes, badges and accents */
   --color-brand-blue: #1D3E91;
   --color-brand-blue-dark: #142C69;
   --color-brand-yellow: #F4D000;
+
+  --color-gray-50: #F7F8FC;
+  --color-gray-500: #5D6879; /* AA on every light tint of the palette */
 
   --color-success-50: #F0FDF4;
   --color-success-100: #DCFCE7;
@@ -39,7 +59,8 @@
   --color-danger-50: #FEF2F2;
   --color-danger-100: #FEE2E2;
   --color-danger-500: #EF4444;
-  --color-danger-600: #DC2626;
+  --color-danger-600: #C81E1E;
+  --color-danger-700: #991B1B;
 
   --color-warning-50: #FFFBEB;
   --color-warning-100: #FEF3C7;
@@ -49,9 +70,9 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card: 0 1px 2px rgb(10 22 40 / 0.04), 0 4px 16px -4px rgb(10 22 40 / 0.08);
-  --shadow-card-hover: 0 2px 4px rgb(10 22 40 / 0.06), 0 16px 32px -8px rgb(10 22 40 / 0.16);
-  --shadow-float: 0 24px 48px -12px rgb(10 22 40 / 0.28);
+  --shadow-card: 0 1px 2px rgb(14 29 72 / 0.04), 0 4px 16px -4px rgb(14 29 72 / 0.08);
+  --shadow-card-hover: 0 2px 4px rgb(14 29 72 / 0.06), 0 16px 32px -8px rgb(14 29 72 / 0.16);
+  --shadow-float: 0 24px 48px -12px rgb(14 29 72 / 0.28);
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -78,7 +99,12 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-secondary-500;
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+
+  .bg-primary-900 :focus-visible,
+  .bg-primary-800 :focus-visible {
+    @apply outline-secondary-500;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -90,6 +116,35 @@
 }
 
 @layer utilities {
+  /* Horizontal rail on phones, regular grid from sm: up */
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 20rem);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 1rem;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; }
+  @media (min-width: 40rem) {
+    .rail {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      overflow: visible;
+      margin-inline: 0;
+      padding: 0;
+    }
+  }
+  @media (min-width: 64rem) {
+    .rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
   .safe-area-top {
     padding-top: env(safe-area-inset-top);
   }
@@ -121,13 +176,9 @@
     padding-right: 2.5rem;
   }
 
-  /* Subtle architectural grid used behind page heroes */
-  .hero-grid {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse at 70% 30%, black 20%, transparent 75%);
+  /* Below 16px, iOS zooms the page when a field gets focus */
+  @media (max-width: 639px) {
+    input, select, textarea { font-size: 16px !important; }
   }
 
   /* Small uppercase label above section titles */

@@ -125,7 +125,7 @@ export function PropertyGallery({ images, videos = [], title, badges }: GalleryP
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-card">
         {current ? (
           <div className="relative aspect-[16/10] bg-primary-50 sm:aspect-[16/9]" {...swipe}>
             <GalleryImage image={current} alt={title} eager={index === 0} className="h-full w-full object-cover" />

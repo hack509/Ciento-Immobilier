@@ -113,7 +113,7 @@ export function Messages() {
                     </div>
                   </div>
                   {conv.last_message && (
-                    <span className="text-xs text-gray-400 shrink-0">
+                    <span className="text-xs text-gray-500 shrink-0">
                       {formatRelativeTime(conv.last_message.created_at)}
                     </span>
                   )}
@@ -126,7 +126,7 @@ export function Messages() {
         {/* Messages Area — hidden on mobile when no conversation selected */}
         {(!showMobileMessages && selectedConv === null) ? (
           <div className={cn(
-            'flex-1 hidden sm:flex items-center justify-center text-gray-400 text-sm'
+            'flex-1 hidden sm:flex items-center justify-center text-gray-500 text-sm'
           )}>
             Sélectionnez une conversation
           </div>
@@ -166,7 +166,7 @@ export function Messages() {
                             : 'bg-gray-100 text-gray-900 rounded-bl-md'
                         )}>
                           <p className="whitespace-pre-wrap break-words">{msg.content}</p>
-                          <p className={cn('text-xs mt-1', isOwn ? 'text-primary-900/60' : 'text-gray-400')}>
+                          <p className={cn('text-xs mt-1', isOwn ? 'text-primary-900/60' : 'text-gray-500')}>
                             {formatRelativeTime(msg.created_at)}
                           </p>
                         </div>
@@ -183,7 +183,7 @@ export function Messages() {
                       onChange={(e) => setNewMessage(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
                       placeholder="Écrivez votre message..."
-                      className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-secondary-500 focus:border-secondary-500"
+                      className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-primary-600/20 focus:border-primary-600"
                     />
                     <button
                       onClick={handleSend}
@@ -202,7 +202,7 @@ export function Messages() {
                 </div>
               </>
             ) : (
-              <div className="hidden sm:flex flex-1 items-center justify-center text-gray-400 text-sm">
+              <div className="hidden sm:flex flex-1 items-center justify-center text-gray-500 text-sm">
                 Sélectionnez une conversation
               </div>
             )}

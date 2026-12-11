@@ -375,6 +375,8 @@ export interface SearchFilters {
   listing_type?: ListingType;
   min_price?: number;
   max_price?: number;
+  /** Currency the price bounds are expressed in (HTG by default). */
+  price_currency?: 'HTG' | 'USD';
   bedrooms?: number;
   bathrooms?: number;
   min_area?: number;

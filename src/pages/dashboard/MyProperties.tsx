@@ -45,7 +45,7 @@ export function MyProperties() {
           </p>
         </div>
         <Link to="/dashboard/annonces/nouvelle">
-          <Button icon={<Plus className="w-4 h-4" />}>
+          <Button as="span" icon={<Plus className="w-4 h-4" />}>
             Nouvelle annonce
           </Button>
         </Link>
@@ -84,7 +84,7 @@ export function MyProperties() {
                           {property.images?.[0] ? (
                             <img src={property.images[0].url} alt="" className="w-12 h-12 rounded-lg object-cover" loading="lazy" />
                           ) : (
-                            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+                            <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500">
                               <Building2 className="w-5 h-5" />
                             </div>
                           )}
@@ -96,9 +96,9 @@ export function MyProperties() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="text-gray-600 text-xs">{getPropertyTypeLabel(property.property_type)}</div>
-                        <div className="text-gray-400 text-xs">{getListingTypeLabel(property.listing_type)}</div>
+                        <div className="text-gray-500 text-xs">{getListingTypeLabel(property.listing_type)}</div>
                       </td>
-                      <td className="px-4 py-3 font-medium text-gray-900">{formatPrice(property.price)}</td>
+                      <td className="px-4 py-3 font-medium text-gray-900">{formatPrice(property.price, property.price_currency)}</td>
                       <td className="px-4 py-3">
                         <Badge variant={getStatusColor(property.status)} size="sm">
                           {getStatusLabel(property.status)}
@@ -111,7 +111,7 @@ export function MyProperties() {
                             <Link
                               to={`/annonces/${property.city?.slug || 'inconnu'}/${property.slug}`}
                               target="_blank"
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-secondary-700 hover:bg-secondary-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                              className="p-1.5 rounded-lg text-gray-500 hover:text-secondary-700 hover:bg-secondary-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
                               title="Voir"
                             >
                               <Eye className="w-4 h-4" />
@@ -119,14 +119,14 @@ export function MyProperties() {
                           )}
                           <Link
                             to={`/dashboard/annonces/${property.id}/modifier`}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-secondary-700 hover:bg-secondary-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-secondary-700 hover:bg-secondary-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
                             title="Modifier"
                           >
                             <Edit className="w-4 h-4" />
                           </Link>
                           <button
                             onClick={() => setDeleteId(property.id)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-danger-500 hover:bg-danger-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-danger-500 hover:bg-danger-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
                             title="Supprimer"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -148,14 +148,14 @@ export function MyProperties() {
                   {property.images?.[0] ? (
                     <img src={property.images[0].url} alt="" className="w-16 h-16 rounded-lg object-cover" loading="lazy" />
                   ) : (
-                    <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+                    <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500">
                       <Building2 className="w-6 h-6" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-gray-900 text-sm leading-tight line-clamp-2">{property.title}</div>
                     <div className="text-xs text-gray-500 mt-0.5">{property.city?.name}</div>
-                    <div className="text-sm font-bold text-secondary-700 mt-1">{formatPrice(property.price)}</div>
+                    <div className="text-sm font-bold text-secondary-700 mt-1">{formatPrice(property.price, property.price_currency)}</div>
                   </div>
                   <Badge variant={getStatusColor(property.status)} size="sm">
                     {getStatusLabel(property.status)}
@@ -190,7 +190,8 @@ export function MyProperties() {
                   </Link>
                   <button
                     onClick={() => setDeleteId(property.id)}
-                    className="flex items-center justify-center px-3 py-2 text-xs font-medium text-danger-500 border border-danger-300 rounded-lg hover:bg-danger-50 min-h-[44px]"
+                    aria-label={`Supprimer ${property.title}`}
+                    className="flex min-w-[44px] items-center justify-center px-3 py-2 text-xs font-medium text-danger-600 border border-danger-300 rounded-lg hover:bg-danger-50 min-h-[44px]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -213,7 +214,7 @@ export function MyProperties() {
           description="Vous n'avez pas encore publié d'annonce. Commencez maintenant !"
           action={
             <Link to="/dashboard/annonces/nouvelle">
-              <Button icon={<Plus className="w-4 h-4" />}>
+              <Button as="span" icon={<Plus className="w-4 h-4" />}>
                 Publier une annonce
               </Button>
             </Link>

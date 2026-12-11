@@ -49,7 +49,7 @@ export function ConfirmDialog({
               onChange={(e) => setValue(e.target.value)}
               placeholder={inputPlaceholder}
               maxLength={200}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/15"
               autoFocus
             />
           </label>

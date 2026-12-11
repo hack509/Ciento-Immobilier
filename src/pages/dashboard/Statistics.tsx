@@ -62,7 +62,7 @@ export function Statistics() {
               {!advanced && (
                 <p className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-primary-50 p-3 text-sm text-primary-800">
                   <Lock className="h-4 w-4" /> Historique sur 30 et 90 jours avec les statistiques avancées.
-                  <Link to="/tarifs" className="ml-auto"><Button size="sm" variant="secondary">Voir les formules</Button></Link>
+                  <Link to="/tarifs" className="ml-auto"><Button as="span" size="sm" variant="secondary">Voir les formules</Button></Link>
                 </p>
               )}
             </div>

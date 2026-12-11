@@ -30,7 +30,7 @@ export function Billing() {
       <Panel title="Transactions">
         {isLoading ? <LoadingSpinner className="py-12" /> : (
           <DataTable headers={['Date', 'Objet', 'Moyen', 'Montant', 'Statut', '']}
-            empty={(payments || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune transaction.</p> : null}>
+            empty={(payments || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune transaction.</p> : null}>
             {(payments || []).map((p) => (
               <tr key={p.id}>
                 <td className="whitespace-nowrap px-5 py-3">{formatDate(p.created_at)}</td>
@@ -52,7 +52,7 @@ export function Billing() {
 
       <Panel title="Factures" className="mt-6">
         <DataTable headers={['N°', 'Date', 'Description', 'Montant', 'Statut', '']}
-          empty={(invoices || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-400">Aucune facture.</p> : null}>
+          empty={(invoices || []).length === 0 ? <p className="p-6 text-center text-sm text-gray-500">Aucune facture.</p> : null}>
           {(invoices || []).map((inv) => (
             <tr key={inv.id}>
               <td className="px-5 py-3 font-mono text-xs">{inv.number}</td>

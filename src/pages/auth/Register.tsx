@@ -4,6 +4,9 @@ import { Mail, Lock, User, Phone, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Head } from '@/components/seo/Head';
+import { AuthLayout } from '@/components/auth/AuthLayout';
+import { authErrorMessage } from '@/lib/auth-errors';
+import { authService } from '@/services/auth.service';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function Register() {
@@ -20,6 +23,7 @@ export function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
 
   const handleChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
@@ -41,29 +45,34 @@ export function Register() {
         last_name: formData.last_name,
         phone: formData.phone,
       });
-      navigate('/dashboard');
+      // With e-mail confirmation enabled there is no session yet: say so instead of bouncing to login.
+      if (await authService.getSession()) navigate('/dashboard');
+      else setNeedsConfirmation(true);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Erreur lors de l'inscription";
+      const message = authErrorMessage(err, "Erreur lors de l'inscription");
       setError(message);
     } finally {
       setIsLoading(false);
     }
   };
 
+  if (needsConfirmation) {
+    return (
+      <>
+        <Head title="Confirmez votre e-mail" noindex />
+        <AuthLayout title="Confirmez votre e-mail" subtitle={`Un lien vient d’être envoyé à ${formData.email}.`}>
+          <p className="text-sm leading-relaxed text-gray-600">Ouvrez ce message et cliquez sur le lien pour activer votre compte. Pensez à vérifier vos courriers indésirables.</p>
+          <Link to="/auth/connexion" className="mt-6 block"><Button as="span" size="lg" className="w-full">Aller à la connexion</Button></Link>
+        </AuthLayout>
+      </>
+    );
+  }
+
   return (
     <>
       <Head title="Créer un compte" description="Rejoignez CIENTO-IMMOBILIER et publiez vos annonces." noindex />
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <img src="/logo-320.webp" alt="Ciento-Immobilier" className="h-12 w-auto rounded-xl object-contain" />
-          </Link>
-          <h1 className="text-2xl font-bold text-primary-800">Créer un compte</h1>
-          <p className="text-gray-500 mt-1">Rejoignez la communauté Ciento-Immobilier</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+      <AuthLayout title="Créer un compte" subtitle="Publiez, enregistrez vos favoris et échangez avec les annonceurs.">
+        <div>
           {error && (
             <div className="mb-4 p-3 bg-danger-50 text-danger-600 text-sm rounded-lg" role="alert">
               {error}
@@ -110,7 +119,7 @@ export function Register() {
                 Mot de passe
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                 <input
                   id="register-password"
                   type={showPassword ? 'text' : 'password'}
@@ -119,13 +128,12 @@ export function Register() {
                   onChange={handleChange('password')}
                   required
                   minLength={8}
-                  className="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-10 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors duration-200 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-500/20"
+                  className="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-10 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 transition-colors duration-200 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/15"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
-                  tabIndex={-1}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
                   aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -141,7 +149,7 @@ export function Register() {
               onChange={handleChange('confirmPassword')}
               required
             />
-            <Button type="submit" className="w-full bg-secondary-500 hover:bg-secondary-400 text-primary-900 font-semibold" size="lg" isLoading={isLoading}>
+            <Button type="submit" className="w-full" size="lg" isLoading={isLoading}>
               Créer mon compte
             </Button>
           </form>
@@ -149,12 +157,11 @@ export function Register() {
 
         <p className="text-center mt-6 text-sm text-gray-500">
           Déjà un compte ?{' '}
-          <Link to="/auth/connexion" className="text-secondary-700 font-semibold hover:text-secondary-700">
+          <Link to="/auth/connexion" className="text-primary-700 font-semibold hover:underline">
             Se connecter
           </Link>
         </p>
-      </div>
-    </div>
+      </AuthLayout>
     </>
   );
 }

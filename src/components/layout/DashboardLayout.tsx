@@ -25,32 +25,66 @@ const ACCOUNT_LINKS: NavLink[] = [
   { icon: Building2, label: 'Mes annonces', to: '/dashboard/annonces' },
   { icon: Heart, label: 'Favoris', to: '/dashboard/favoris' },
   { icon: MessageSquare, label: 'Messages', to: '/dashboard/messages' },
+  { icon: Bell, label: 'Notifications', to: '/dashboard/notifications' },
+];
+
+const GROWTH_LINKS: NavLink[] = [
   { icon: Inbox, label: 'Contacts & prospects', to: '/dashboard/prospects' },
   { icon: BarChart3, label: 'Statistiques', to: '/dashboard/statistiques' },
   { icon: Megaphone, label: 'Promotions', to: '/dashboard/promotions' },
+];
+
+const BILLING_LINKS: NavLink[] = [
   { icon: BadgeCheck, label: 'Abonnement', to: '/dashboard/abonnement' },
   { icon: Receipt, label: 'Factures & paiements', to: '/dashboard/paiements' },
-  { icon: Bell, label: 'Notifications', to: '/dashboard/notifications' },
+];
+
+const SETTINGS_LINKS: NavLink[] = [
   { icon: User, label: 'Profil', to: '/dashboard/profil' },
   { icon: Settings, label: 'Paramètres', to: '/dashboard/settings' },
 ];
 
-const ADMIN_LINKS: NavLink[] = [
-  { icon: ShieldCheck, label: 'Vue d’ensemble', to: '/admin', exact: true },
-  { icon: ClipboardCheck, label: 'Modération', to: '/admin/annonces' },
-  { icon: Users, label: 'Utilisateurs', to: '/admin/utilisateurs' },
-  { icon: Inbox, label: 'Messages & contacts', to: '/admin/messages' },
-  { icon: Flag, label: 'Signalements', to: '/admin/signalements' },
-  { icon: Building, label: 'Agences', to: '/admin/agences' },
-  { icon: Mail, label: 'Newsletter', to: '/admin/newsletter' },
-  { icon: Images, label: 'Médias', to: '/admin/medias' },
-  { icon: BadgeCheck, label: 'Abonnements & tarifs', to: '/admin/abonnements' },
-  { icon: CreditCard, label: 'Paiements', to: '/admin/paiements' },
-  { icon: Megaphone, label: 'Promotions', to: '/admin/promotions' },
-  { icon: Briefcase, label: 'Services', to: '/admin/services' },
-  { icon: MonitorPlay, label: 'Publicités', to: '/admin/publicites' },
-  { icon: LineChart, label: 'Rapports financiers', to: '/admin/rapports' },
-  { icon: SlidersHorizontal, label: 'Paramètres & audit', to: '/admin/parametres' },
+const ADMIN_GROUPS: { title: string; links: NavLink[] }[] = [
+  {
+    title: 'Pilotage',
+    links: [
+      { icon: ShieldCheck, label: 'Vue d’ensemble', to: '/admin', exact: true },
+      { icon: Inbox, label: 'Messages & contacts', to: '/admin/messages' },
+      { icon: LineChart, label: 'Rapports financiers', to: '/admin/rapports' },
+    ],
+  },
+  {
+    title: 'Contenu',
+    links: [
+      { icon: ClipboardCheck, label: 'Modération', to: '/admin/annonces' },
+      { icon: Flag, label: 'Signalements', to: '/admin/signalements' },
+      { icon: Images, label: 'Médias', to: '/admin/medias' },
+      { icon: Briefcase, label: 'Services', to: '/admin/services' },
+    ],
+  },
+  {
+    title: 'Comptes',
+    links: [
+      { icon: Users, label: 'Utilisateurs', to: '/admin/utilisateurs' },
+      { icon: Building, label: 'Agences', to: '/admin/agences' },
+      { icon: Mail, label: 'Newsletter', to: '/admin/newsletter' },
+    ],
+  },
+  {
+    title: 'Revenus',
+    links: [
+      { icon: BadgeCheck, label: 'Abonnements & tarifs', to: '/admin/abonnements' },
+      { icon: CreditCard, label: 'Paiements', to: '/admin/paiements' },
+      { icon: Megaphone, label: 'Promotions', to: '/admin/promotions' },
+      { icon: MonitorPlay, label: 'Publicités', to: '/admin/publicites' },
+    ],
+  },
+  {
+    title: 'Système',
+    links: [
+      { icon: SlidersHorizontal, label: 'Paramètres & audit', to: '/admin/parametres' },
+    ],
+  },
 ];
 
 const AGENCY_LINKS: NavLink[] = [
@@ -63,7 +97,7 @@ function Avatar({ firstName, lastName, avatarUrl }: { firstName?: string; lastNa
   return avatarUrl ? (
     <img src={avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
   ) : (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-800 text-sm font-semibold text-white">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-700 text-sm font-semibold text-white">
       {firstName?.[0]}{lastName?.[0]}
     </div>
   );
@@ -99,8 +133,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         onClick={onNavigate}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-          active ? 'bg-primary-800 text-white' : 'text-gray-600 hover:bg-primary-50 hover:text-primary-900'
+          'relative flex min-h-[44px] lg:min-h-[40px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+          active ? 'bg-primary-700 text-white shadow-sm' : 'text-gray-600 hover:bg-primary-50 hover:text-primary-900'
         )}
       >
         <Icon className={cn('h-4.5 w-4.5', active ? 'text-secondary-400' : 'text-primary-400')} />
@@ -114,6 +148,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
     );
   };
+
+  const inAdmin = isAdmin && location.pathname.startsWith('/admin');
+  const renderGroup = (title: string, links: NavLink[]) => (
+    <div key={title}>
+      <p className="mb-1 truncate px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{title}</p>
+      <div className="space-y-0.5">{links.map(renderLink)}</div>
+    </div>
+  );
 
   return (
     <div className="flex h-full flex-col">
@@ -136,26 +178,26 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         Publier une annonce
       </Link>
 
-      <nav className="mt-4 flex-1 space-y-6" aria-label="Navigation du tableau de bord">
-        <div>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Mon compte</p>
-          <div className="space-y-1">{ACCOUNT_LINKS.map(renderLink)}</div>
+      {isAdmin && (
+        <div role="group" aria-label="Espace" className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-primary-50 p-1">
+          {[{ to: '/dashboard', label: 'Mon compte', on: !inAdmin }, { to: '/admin', label: 'Admin', on: inAdmin }].map((t) => (
+            <Link key={t.to} to={t.to} aria-current={t.on ? 'true' : undefined}
+              className={cn('flex min-h-[40px] items-center justify-center rounded-lg text-sm font-semibold', t.on ? 'bg-white text-primary-700 shadow-sm' : 'text-primary-600 hover:text-primary-900')}>
+              {t.label}
+            </Link>
+          ))}
         </div>
-        <div>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-            {agency ? `Agence · ${agency.agency.name}` : 'Espace professionnel'}
-          </p>
-          <div className="space-y-1">
-            {agency
-              ? AGENCY_LINKS.map(renderLink)
-              : renderLink({ icon: Building, label: 'Créer mon agence', to: '/dashboard/agence', exact: true })}
-          </div>
-        </div>
-        {isAdmin && (
-          <div>
-            <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-700">Administration</p>
-            <div className="space-y-1">{ADMIN_LINKS.map(renderLink)}</div>
-          </div>
+      )}
+
+      <nav className="mt-4 flex-1 space-y-5" aria-label="Navigation du tableau de bord">
+        {inAdmin ? ADMIN_GROUPS.map((g) => renderGroup(g.title, g.links)) : (
+          <>
+            {renderGroup('Mon espace', ACCOUNT_LINKS)}
+            {renderGroup('Développer', GROWTH_LINKS)}
+            {renderGroup(agency ? agency.agency.name : 'Professionnel', agency ? AGENCY_LINKS : [{ icon: Building, label: 'Créer mon agence', to: '/dashboard/agence', exact: true }])}
+            {renderGroup('Formule', BILLING_LINKS)}
+            {renderGroup('Réglages', SETTINGS_LINKS)}
+          </>
         )}
       </nav>
 
@@ -237,7 +279,7 @@ export function DashboardLayout() {
     <div className="min-h-screen bg-gray-50">
       <NoIndex />
       {/* Mobile header */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:hidden">
         <button
           ref={toggleRef}
           type="button"
@@ -252,8 +294,8 @@ export function DashboardLayout() {
         <Link to="/" className="flex items-center gap-2">
           <img src="/logo-320.webp" alt="Ciento-Immobilier" className="h-8 w-auto rounded" />
         </Link>
-        <div className="w-11" />
-      </div>
+        <Link to="/dashboard/annonces/nouvelle" aria-label="Publier une annonce" className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary-500 text-primary-900"><Plus className="h-5 w-5" /></Link>
+      </header>
 
       {/* Mobile drawer */}
       <div className={cn('fixed inset-0 z-50 lg:hidden', !sidebarOpen && 'pointer-events-none')} inert={!sidebarOpen}>
@@ -276,7 +318,7 @@ export function DashboardLayout() {
             data-sidebar-close
             type="button"
             onClick={closeSidebar}
-            className="absolute right-3 top-3 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-3 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-gray-500 hover:text-gray-600"
             aria-label="Fermer le menu"
           >
             <X className="h-5 w-5" />
@@ -285,10 +327,10 @@ export function DashboardLayout() {
         </aside>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[88rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row">
           <aside className="hidden w-64 shrink-0 lg:block">
-            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-card lg:sticky lg:top-8">
+            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-card lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
               <SidebarContent />
             </div>
           </aside>

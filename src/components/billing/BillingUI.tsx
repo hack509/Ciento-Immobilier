@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Check, Smartphone, Landmark, CreditCard, FlaskConical } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { cn, formatPrice } from '@/lib/utils';
-import { planPrice, statusTone, yearlySavingPercent, formatLimit } from '@/lib/monetization';
+import { planPrice, statusTone, yearlySavingPercent } from '@/lib/monetization';
 import type { BillingCycle, SubscriptionPlan } from '@/types/marketplace';
 import type { CheckoutProvider } from '@/services/billing.service';
 
@@ -63,7 +63,7 @@ export function PaymentMethodPicker({ value, onChange }: { value: CheckoutProvid
 
 export function CycleToggle({ value, onChange, saving }: { value: BillingCycle; onChange: (v: BillingCycle) => void; saving?: number }) {
   return (
-    <div role="group" aria-label="Période de facturation" className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-inset ring-primary-200/40">
+    <div role="group" aria-label="Période de facturation" className="inline-flex rounded-full bg-primary-50 p-1 ring-1 ring-inset ring-primary-100">
       {(['monthly', 'yearly'] as const).map((cycle) => (
         <button
           key={cycle}
@@ -98,8 +98,7 @@ export function PlanCard({ plan, cycle, current, action }: {
           Recommandé
         </span>
       )}
-      <p className="eyebrow">{plan.tier}</p>
-      <h3 className="mt-1 text-2xl font-bold text-primary-900">{plan.name}</h3>
+      <h2 className="text-2xl font-bold text-primary-900">{plan.name}</h2>
       {plan.description && <p className="mt-2 text-sm text-gray-500">{plan.description}</p>}
       <p className="mt-5">
         <span className="font-display text-4xl font-extrabold text-primary-900">{formatPrice(price, plan.currency)}</span>
@@ -109,12 +108,12 @@ export function PlanCard({ plan, cycle, current, action }: {
       {plan.trial_days > 0 && <p className="mt-1 text-xs font-medium text-brand-blue">{plan.trial_days} jours d’essai gratuit</p>}
 
       <ul className="mt-6 space-y-2.5 text-sm text-gray-700">
-        <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-success-600" />{formatLimit(plan.max_active_listings, 'annonces actives')}</li>
+        <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-success-600" />{plan.max_active_listings === null ? 'Annonces actives illimitées' : `${plan.max_active_listings} annonces actives`}</li>
         {plan.featured_credits_per_period > 0 && (
           <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-success-600" />{plan.featured_credits_per_period} mises en avant incluses / période</li>
         )}
         {plan.max_members !== 0 && (
-          <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-success-600" />{formatLimit(plan.max_members, 'membres d’équipe')}</li>
+          <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-success-600" />{plan.max_members === null ? 'Membres d’équipe illimités' : `${plan.max_members} membre${plan.max_members > 1 ? 's' : ''} d’équipe`}</li>
         )}
         {plan.features.map((feature) => (
           <li key={feature} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-success-600" />{feature}</li>
@@ -157,10 +156,10 @@ export function ScopeSwitcher({ agencyName, isAgencyScope, onChange }: {
 /** Responsive table wrapper used by dashboard and admin lists. */
 export function DataTable({ headers, children, empty }: { headers: string[]; children: ReactNode; empty?: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto" tabIndex={0} role="group" aria-label="Tableau défilant">
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-500">
-          <tr>{headers.map((h) => <th key={h} scope="col" className="px-5 py-3 font-semibold">{h}</th>)}</tr>
+          <tr>{headers.map((h) => <th key={h} scope="col" className="px-5 py-3 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-gray-50">{children}</tbody>
       </table>
